@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("diaryTheme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#7a2333">
+<meta name="theme-color" content="#ddd5ce">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,41 +17,46 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <style id="app-style">
   :root{
-    --paper:#f6eef0;
-    --surface:#fffbfb;
-    --surface-2:#fbeef2;
-    --ink:#2a151d;
-    --ink-dim:#8a6773;
-    --line:#eeced9;
-    --accent:#7a2333;
-    --accent-2:#e7b8c4;
+    /* warm "pebble" palette: sandy background, glassy cards, dark-ink buttons, apricot + sage accents */
+    --paper:#ddd5ce;
+    --surface:#fbf8f5;
+    --surface-2:#ede7e1;
+    --ink:#2a2421;
+    --ink-dim:#76695f;
+    --line:rgba(90,70,60,.16);
+    --accent:#231e1b;
+    --accent-2:#cdb9a4;
     --accent-ink:#ffffff;
-    --accent-soft:#f3e2e6;
-    --good:#3f7d52;
-    --good-soft:#e3f1e4;
-    --warn:#a8660f;
-    --warn-soft:#f8ecd9;
-    --danger:#b3261e;
-    --danger-soft:#f8e2e2;
-    --radius:16px;
-    --shadow:0 1px 2px rgba(60,20,32,.06), 0 8px 20px rgba(60,20,32,.07);
-    --font-display:'Fraunces','Georgia',serif;
+    --accent-soft:#efe6da;
+    --apricot:#e8964b;
+    --blush:#e2a7a2;
+    --sky:#8fb2c8;
+    --lavender:#a99cc6;
+    --good:#5f8a62;
+    --good-soft:#e4ede2;
+    --warn:#a2561a;
+    --warn-soft:#f6e7d3;
+    --danger:#b4524b;
+    --danger-soft:#f4dedb;
+    --radius:22px;
+    --shadow:0 1px 2px rgba(60,40,30,.06), 0 10px 26px rgba(60,40,30,.10);
+    --font-display:'Quicksand','Segoe UI',sans-serif;
     --font-body:'Quicksand','Segoe UI',sans-serif;
     --font-mono:'IBM Plex Mono','SFMono-Regular',Consolas,monospace;
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
-      --paper:#1a1216; --surface:#241820; --surface-2:#2c1e27; --ink:#f5e6ea; --ink-dim:#b998a3;
-      --line:#3d2830; --accent:#d1798c; --accent-2:#4a2530; --accent-ink:#2a0e14; --accent-soft:#3a1e24;
-      --good:#69bd71; --good-soft:#1e3320; --warn:#e0a83a; --warn-soft:#3a2f18;
-      --danger:#e0615f; --danger-soft:#3a2020; --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 20px rgba(0,0,0,.35);
+      --paper:#1d1917; --surface:#2a2522; --surface-2:#342e2a; --ink:#f3ece6; --ink-dim:#b5a89d;
+      --line:rgba(255,235,220,.13); --accent:#f3ece6; --accent-2:#5a4a3e; --accent-ink:#231e1b; --accent-soft:#3a322c;
+      --good:#8fb68f; --good-soft:#243024; --warn:#e8964b; --warn-soft:#3a2d1c;
+      --danger:#e29089; --danger-soft:#3a2321; --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 20px rgba(0,0,0,.35);
     }
   }
   :root[data-theme="dark"]{
-    --paper:#1a1216; --surface:#241820; --surface-2:#2c1e27; --ink:#f5e6ea; --ink-dim:#b998a3;
-    --line:#3d2830; --accent:#d1798c; --accent-2:#4a2530; --accent-ink:#2a0e14; --accent-soft:#3a1e24;
-    --good:#69bd71; --good-soft:#1e3320; --warn:#e0a83a; --warn-soft:#3a2f18;
-    --danger:#e0615f; --danger-soft:#3a2020; --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 20px rgba(0,0,0,.35);
+    --paper:#1d1917; --surface:#2a2522; --surface-2:#342e2a; --ink:#f3ece6; --ink-dim:#b5a89d;
+    --line:rgba(255,235,220,.13); --accent:#f3ece6; --accent-2:#5a4a3e; --accent-ink:#231e1b; --accent-soft:#3a322c;
+    --good:#8fb68f; --good-soft:#243024; --warn:#e8964b; --warn-soft:#3a2d1c;
+    --danger:#e29089; --danger-soft:#3a2321; --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 20px rgba(0,0,0,.35);
   }
 
   *{ box-sizing:border-box; }
@@ -828,6 +833,24 @@
   .partner-ex-row.is-done .partner-ex-check{ background:var(--good); border-color:var(--good); color:#fff; }
   .partner-ex-name{ flex:1; }
   .partner-ex-detail{ font-family:var(--font-mono); font-size:11.5px; color:var(--ink-dim); }
+
+  /* ===== Pebble-style look: sandy gradient, glassy cards, bold rounded type, dark-ink buttons ===== */
+  body{ background:radial-gradient(120% 60% at 50% -8%, #f7efe6 0%, rgba(247,239,230,0) 60%), linear-gradient(180deg,#ddd5ce 0%,#ddd5ce 45%,#bdb0a6 100%); background-attachment:fixed; }
+  :root[data-theme="dark"] body{ background:radial-gradient(120% 60% at 50% -8%, #3a312b 0%, rgba(58,49,43,0) 60%), linear-gradient(180deg,#1d1917 0%,#1d1917 50%,#151210 100%); background-attachment:fixed; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body{ background:radial-gradient(120% 60% at 50% -8%, #3a312b 0%, rgba(58,49,43,0) 60%), linear-gradient(180deg,#1d1917 0%,#1d1917 50%,#151210 100%); background-attachment:fixed; } }
+  .panel,.stat-tile,.today-card{ background:rgba(255,255,255,.55); border:1px solid rgba(255,255,255,.75); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
+  :root[data-theme="dark"] .panel,:root[data-theme="dark"] .stat-tile,:root[data-theme="dark"] .today-card{ background:rgba(42,37,34,.7); border-color:rgba(255,235,220,.10); }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .panel,:root:not([data-theme="light"]) .stat-tile,:root:not([data-theme="light"]) .today-card{ background:rgba(42,37,34,.7); border-color:rgba(255,235,220,.10); } }
+  .topbar{ border-bottom:1px solid var(--line); }
+  .brand h1,.panel h2,.goals-tagline,.motivation-banner,.page-nav-btn,.travel-col h3,.today-hero h2,.travel-add-card-label,.beauty-rec-title,.book-cover-title,.year-badge-count,.bingo-square.is-free,.schedule-day-label{ font-style:normal; font-weight:700; letter-spacing:0; }
+  .brand h1{ font-size:clamp(30px,4.4vw,40px); }
+  .page-nav-btn{ font-family:var(--font-body); font-weight:600; background:rgba(255,255,255,.6); border:1px solid rgba(255,255,255,.8); box-shadow:none; padding:10px 18px; }
+  .page-nav-btn:hover{ border-color:var(--accent); box-shadow:none; transform:none; }
+  .page-nav-btn.is-active{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  :root[data-theme="dark"] .page-nav-btn{ background:rgba(42,37,34,.7); border-color:rgba(255,235,220,.10); }
+  :root[data-theme="dark"] .page-nav-btn.is-active{ background:var(--accent); }
+  .shelf-tab{ font-family:var(--font-body); font-weight:600; font-size:12.5px; padding:6px 14px; }
+  input[type="text"],input[type="number"],input[type="date"],input[type="time"],input[type="email"],select,textarea{ background:var(--surface); border-radius:12px; }
 </style>
 </head>
 <body>
@@ -853,7 +876,7 @@
     <div class="page" data-page="habits" id="page-habits">
       <div class="page-tabs" data-tabbar="habits"></div>
       <section class="panel" data-tab="thisweek">
-        <h2 style="margin-bottom:4px;">⏰ Daily Schedule</h2>
+        <h2 style="margin-bottom:4px;">Daily Schedule</h2>
         <p class="goals-footnote" style="margin:0 0 14px;">Work (Mon–Fri, 8–5) and anything on your calendar items with a set time fill in automatically. Drag a chip below (or an already-scheduled item) onto a slot to place or move it, or just type in any slot to add, change, or clear it — an empty slot means nothing's there.</p>
         <details class="routines-details" style="margin-bottom:14px;">
           <summary>Manage quick-add buttons</summary>
@@ -871,7 +894,7 @@
 
       <section class="panel goals-panel" data-tab="thisweek" aria-labelledby="goals-heading">
         <div class="panel-head-row">
-          <h2 id="goals-heading">Weekly Goals ✨</h2>
+          <h2 id="goals-heading">Weekly Goals </h2>
           <div class="goals-week-nav">
             <button type="button" class="week-nav-btn" data-action="goals-prev-week" aria-label="Previous week">‹</button>
             <span class="goals-week-range" id="goals-week-range"></span>
@@ -896,7 +919,7 @@
 
       <section class="panel" data-tab="month" id="goals-month-panel">
         <div class="panel-head-row">
-          <h2 style="font-size:16px;">🗓 Monthly View</h2>
+          <h2 style="font-size:16px;">Monthly View</h2>
           <div class="goals-week-nav">
             <button type="button" class="week-nav-btn" data-action="goals-month-prev" aria-label="Previous month">‹</button>
             <span class="goals-week-range" id="goals-month-label"></span>
@@ -908,7 +931,7 @@
 
       <section class="panel" data-tab="edit">
         <details class="routines-details">
-          <summary>✎ Edit my habits &amp; reminders</summary>
+          <summary>Edit my habits &amp; reminders</summary>
           <div class="routines-body"><div id="habits-editor"></div></div>
         </details>
       </section>
@@ -919,7 +942,7 @@
       <section class="stats-strip" data-tab="today" id="stats-strip" aria-label="This week at a glance"></section>
 
       <section class="panel partner-view-panel" data-tab="today" aria-labelledby="partner-view-heading">
-        <h2 id="partner-view-heading" style="margin-bottom:10px;">👯 Partner's workout today</h2>
+        <h2 id="partner-view-heading" style="margin-bottom:10px;">Partner's workout today</h2>
         <div id="partner-view"><p class="empty-note">Connecting…</p></div>
       </section>
 
@@ -931,7 +954,7 @@
       </section>
 
       <section class="panel" data-tab="today" id="challenge-panel">
-        <h2 style="font-size:16px;margin-bottom:8px;">🏁 Weekly Challenge with your sister</h2>
+        <h2 style="font-size:16px;margin-bottom:8px;">Weekly Challenge with your sister</h2>
         <div id="challenge-body"></div>
       </section>
 
@@ -969,13 +992,13 @@
       </section>
 
       <section class="panel" data-tab="progress">
-        <h2 style="font-size:16px;margin-bottom:8px;">🏆 Personal Records</h2>
+        <h2 style="font-size:16px;margin-bottom:8px;">Personal Records</h2>
         <div id="pr-list"></div>
       </section>
 
       <div class="content-grid">
         <section class="panel history-panel" data-tab="ledger" aria-labelledby="history-heading">
-          <div class="panel-head-row" style="margin-bottom:14px;"><h2 id="history-heading" style="margin:0;">Ledger</h2><button type="button" class="ghost-btn" data-action="clear-ledger" style="margin-left:auto;">🗑 Clear ledger</button></div>
+          <div class="panel-head-row" style="margin-bottom:14px;"><h2 id="history-heading" style="margin:0;">Ledger</h2><button type="button" class="ghost-btn" data-action="clear-ledger" style="margin-left:auto;">Clear ledger</button></div>
           <form id="past-workout-form" class="past-workout-form">
             <input type="date" id="past-workout-date" aria-label="Date" required>
             <select id="past-workout-routine" aria-label="Routine" required></select>
@@ -1008,14 +1031,14 @@
 
     <div class="page" data-page="nutrition" id="page-nutrition">
       <section class="panel" id="nutrition-goal-panel">
-        <h2 style="margin-bottom:14px;">Your Goal 🥗</h2>
+        <h2 style="margin-bottom:14px;">Your Goal </h2>
         <div id="nutrition-goal-summary"></div>
       </section>
 
       <section class="panel" id="mealplan-panel">
         <div class="panel-head-row">
-          <h2>Your Weekly Meal Plan 🍽️</h2>
-          <button type="button" class="ghost-btn" data-action="regen-meal-plan">🔀 Regenerate week</button>
+          <h2>Your Weekly Meal Plan </h2>
+          <button type="button" class="ghost-btn" data-action="regen-meal-plan">Regenerate week</button>
         </div>
         <div class="goals-scroll">
           <table class="goals-table mealplan-table" id="mealplan-table"></table>
@@ -1026,7 +1049,7 @@
 
       <section class="panel" id="pantry-panel">
         <div class="panel-head-row">
-          <h2>What's In Your Fridge 🧊</h2>
+          <h2>What's In Your Fridge </h2>
           <span class="goals-week-range" id="pantry-count"></span>
         </div>
         <form id="pantry-form" class="grocery-form">
@@ -1047,7 +1070,7 @@
           <select id="grocery-category"><option>Produce</option><option>Protein</option><option>Dairy</option><option>Pantry</option><option>Frozen</option><option>Other</option></select>
           <button type="submit" class="ghost-btn">+ Add</button>
         </form>
-        <p class="goals-footnote" style="margin:0 0 10px;">Every Friday, whatever's still unchecked here gets added to your Amazon Whole Foods cart automatically — items get a 🛒 in cart badge and stay on the list so you can still see the full picture; this needs your computer online with the Claude desktop app open at the time it runs, since adding to a real cart takes browser automation, not just a cloud update.</p>
+        <p class="goals-footnote" style="margin:0 0 10px;">Every Friday, whatever's still unchecked here gets added to your Amazon Whole Foods cart automatically — items get a in cart badge and stay on the list so you can still see the full picture; this needs your computer online with the Claude desktop app open at the time it runs, since adding to a real cart takes browser automation, not just a cloud update.</p>
         <div id="grocery-list" class="grocery-list"></div>
         <details class="routines-details" style="margin-top:14px;">
           <summary>Paste in your Alexa shopping list</summary>
@@ -1065,13 +1088,13 @@ oat milk" style="width:100%; font-family:var(--font-body); font-size:13px; borde
 
     <div class="page" data-page="finance" id="page-finance">
       <section class="panel" id="copilot-cta-panel">
-        <h2 style="margin-bottom:10px;">Copilot Money — connected 💰</h2>
+        <h2 style="margin-bottom:10px;">Copilot Money — connected </h2>
         <p class="goals-footnote" style="margin:0;">Your loans below (balances + recent payment amounts) and your Monthly Expenses budget were pulled straight from Copilot Money. Two gaps for now: Copilot's connector currently excludes any account linked through Plaid, which appears to include your checking account — so your income and everyday debit/credit-card spending aren't visible to it yet — Monthly income below is filled in from what you told me ($3,000 biweekly ≈ $6,500/mo, 26 pay periods a year ÷ 12); adjust it directly if your actual take-home differs. It also doesn't have interest rates on file, so APR is blank on each loan — fill those in for an accurate highest-interest-first payoff order. This will get more accurate automatically as Copilot's Plaid support catches up. I found a PatientFi medical-financing loan and three recurring bills (Rent via Bilt, Utilities, Subscriptions) in your Copilot recurring-payments list — Rent, Utilities, and Subscriptions now have starting amounts below pulled from what you've budgeted for them in Copilot (see the Budget Check-In below for the exact figures and source); PatientFi's balance and payment still aren't exposed by Copilot, so that one's still blank.</p>
       </section>
 
       <section class="panel" id="budget-check-panel">
         <div class="panel-head-row">
-          <h2 style="margin-bottom:0;">Budget Check-In 💰</h2>
+          <h2 style="margin-bottom:0;">Budget Check-In </h2>
           <span class="goals-week-range" id="budget-check-date"></span>
         </div>
         <div id="budget-check"></div>
@@ -1096,7 +1119,7 @@ oat milk" style="width:100%; font-family:var(--font-body); font-size:13px; borde
       </section>
 
       <section class="panel">
-        <h2 style="margin-bottom:10px;">✈️ Trip money</h2>
+        <h2 style="margin-bottom:10px;">Trip money</h2>
         <div id="fin-trip-money"></div>
       </section>
 
@@ -1107,7 +1130,7 @@ oat milk" style="width:100%; font-family:var(--font-body); font-size:13px; borde
       </section>
 
       <section class="panel">
-        <h2 style="margin-bottom:4px;">🐷 Savings Goals</h2>
+        <h2 style="margin-bottom:4px;">Savings Goals</h2>
         <p class="goals-footnote" style="margin:0 0 14px;">Name a goal, give it a deadline and a target, and link a Travel wishlist/planned trip to it to show the same progress bar in both places.</p>
         <div id="fin-savings-goals-list"></div>
         <button type="button" class="ghost-btn" data-action="fin-add-savings-goal">+ Add goal</button>
@@ -1142,9 +1165,9 @@ oat milk" style="width:100%; font-family:var(--font-body); font-size:13px; borde
     <div class="page" data-page="travel" id="page-travel">
       <section class="panel">
         <div class="panel-head-row">
-          <h2>Travel Wishlist ✈️</h2>
+          <h2>Travel Wishlist </h2>
         </div>
-        <p class="goals-footnote" style="margin:0 0 10px;">Timing suggestions based on your expenses will show up here once the Financial page is connected to real data. Gmail is checked weekly for flight/excursion confirmations on trips below — look for the 📧 note on a trip card. Saved TikTok travel ideas need no connector either — ask me in chat and we can go through your liked/saved videos together.</p>
+        <p class="goals-footnote" style="margin:0 0 10px;">Timing suggestions based on your expenses will show up here once the Financial page is connected to real data. Gmail is checked weekly for flight/excursion confirmations on trips below — look for the note on a trip card. Saved TikTok travel ideas need no connector either — ask me in chat and we can go through your liked/saved videos together.</p>
         <form id="travel-form" class="travel-card travel-add-card">
           <p class="travel-add-card-label">Add somewhere to your wishlist</p>
           <div class="travel-add-grid">
@@ -1164,7 +1187,7 @@ oat milk" style="width:100%; font-family:var(--font-body); font-size:13px; borde
 
     <div class="page" data-page="beauty" id="page-beauty">
       <section class="panel">
-        <h2 style="margin-bottom:10px;">Beauty 💄</h2>
+        <h2 style="margin-bottom:10px;">Beauty </h2>
         <p class="goals-footnote" style="margin:0 0 14px;">Recommendations tuned for medium-deep skin with warm golden undertones, almond eyes, and dry-to-normal skin.</p>
 
         <div class="page-tabs" data-tabbar="beauty"></div>
@@ -1188,14 +1211,14 @@ oat milk" style="width:100%; font-family:var(--font-body); font-size:13px; borde
 
         <div data-tab="looks">
         <div class="panel-head-row" style="margin-top:18px;">
-          <h2 style="font-size:16px;">💄 My Looks</h2>
+          <h2 style="font-size:16px;">My Looks</h2>
         </div>
         <div id="beauty-looks"></div>
         </div>
 
         <div data-tab="sale">
         <div class="panel-head-row" style="margin-top:18px;">
-          <h2 style="font-size:16px;">🔥 On sale this week</h2>
+          <h2 style="font-size:16px;">On sale this week</h2>
           <span class="goals-week-range" id="sale-watch-date"></span>
         </div>
         <div id="sale-watch"></div>
@@ -1216,7 +1239,7 @@ oat milk" style="width:100%; font-family:var(--font-body); font-size:13px; borde
         </div>
         <p class="goals-footnote" style="margin:0 0 4px;">Real products from Ulta and Sephora's own "warm/golden undertone" and "deep skin" picks — including Danessa Myricks Beauty's hydrating Yummy Skin line for dry-to-normal skin — checked in chat late Aug 2026. Shades, stock, and prices change, so double-check on site before buying.</p>
         <div class="beauty-search-row">
-          <input type="text" id="beauty-search" data-input="beauty-search" placeholder="🔍 Search these picks — e.g. &quot;foundation&quot;, &quot;terracotta&quot;, &quot;Danessa&quot;" maxlength="60">
+          <input type="text" id="beauty-search" data-input="beauty-search" placeholder="Search these picks — e.g. &quot;foundation&quot;, &quot;terracotta&quot;, &quot;Danessa&quot;" maxlength="60">
         </div>
         <p class="goals-footnote" style="margin:4px 0 10px;">This searches your curated picks below instantly, right in the page — a live lookup against Sephora/Ulta's own catalog isn't something a published page like this can call out to, so it only finds products already listed here. Ask me in chat to look up anything new and I'll add real matches to this list.</p>
         <div id="curated-picks" class="curated-picks"></div>
@@ -1227,10 +1250,10 @@ oat milk" style="width:100%; font-family:var(--font-body); font-size:13px; borde
     <div class="page" data-page="books" id="page-books">
       <div id="reading-hub"></div>
       <section class="panel">
-        <h2 style="margin-bottom:10px;">➕ Add a book</h2>
+        <h2 style="margin-bottom:10px;">Add a book</h2>
         <p class="goals-footnote" style="margin:0 0 14px;">Choose where it goes — finished, reading now, or want to read. It shows up on your bookshelf above.</p>
         <form id="book-form" class="beauty-form">
-          <select id="book-status" aria-label="Status"><option value="finished">✅ Finished</option><option value="reading">📖 Reading now</option><option value="toread">🔖 Want to read</option></select>
+          <select id="book-status" aria-label="Status"><option value="finished">Finished</option><option value="reading">Reading now</option><option value="toread">Want to read</option></select>
           <input type="text" id="book-series" placeholder="Series (optional)" maxlength="50">
           <input type="text" id="book-series-num" placeholder="#" maxlength="4" style="flex:0 0 56px;">
           <div class="autocomplete-wrap">
@@ -1274,13 +1297,13 @@ oat milk" style="width:100%; font-family:var(--font-body); font-size:13px; borde
 
       <div class="content-grid">
       <section class="panel">
-        <div class="panel-head-row"><h2 style="font-size:16px;">🔤 Alphabet Challenge — by Title</h2></div>
+        <div class="panel-head-row"><h2 style="font-size:16px;">Alphabet Challenge — by Title</h2></div>
         <p class="goals-footnote" style="margin:0 0 14px;">Filled in automatically as you log books — one for every letter a book title starts with (ignoring "The/A/An").</p>
         <div id="alpha-title" class="alpha-grid"></div>
       </section>
 
       <section class="panel">
-        <div class="panel-head-row"><h2 style="font-size:16px;">🔤 Alphabet Challenge — by Author</h2></div>
+        <div class="panel-head-row"><h2 style="font-size:16px;">Alphabet Challenge — by Author</h2></div>
         <p class="goals-footnote" style="margin:0 0 14px;">Filled in automatically from the authors you've logged.</p>
         <div id="alpha-author" class="alpha-grid"></div>
       </section>
@@ -1288,21 +1311,21 @@ oat milk" style="width:100%; font-family:var(--font-body); font-size:13px; borde
 
       <div class="content-grid">
       <section class="panel">
-        <div class="panel-head-row"><h2 style="font-size:16px;">📖 Reading Bingo</h2></div>
+        <div class="panel-head-row"><h2 style="font-size:16px;">Reading Bingo</h2></div>
         <p class="goals-footnote" style="margin:0 0 14px;">Tap a square once you've read a book that fits it. Get 5 in a row — across, down, or diagonal — for a BINGO.</p>
         <div id="book-bingo" class="bingo-grid"></div>
         <p id="book-bingo-status" class="bingo-status"></p>
       </section>
 
       <section class="panel">
-        <div class="panel-head-row"><h2 style="font-size:16px;">🎭 Genre Breakdown</h2></div>
+        <div class="panel-head-row"><h2 style="font-size:16px;">Genre Breakdown</h2></div>
         <p class="goals-footnote" style="margin:0 0 14px;">How your reading splits across genres, from what you've logged.</p>
         <div id="genre-breakdown"></div>
       </section>
       </div>
 
       <section class="panel">
-        <div class="panel-head-row"><h2 style="font-size:16px;">🗺️ US Reading Map</h2></div>
+        <div class="panel-head-row"><h2 style="font-size:16px;">US Reading Map</h2></div>
         <p class="goals-footnote" style="margin:0 0 14px;">A state lights up once you've logged a book set there — pick a state when you log a book.</p>
 <div id="us-map-wrap" class="reading-map-wrap">
 <svg id="us-map-svg" viewBox="0 0 959 593" xmlns="http://www.w3.org/2000/svg">
@@ -1603,7 +1626,7 @@ Place this code in the empty space below. */
       </section>
 
       <section class="panel">
-        <div class="panel-head-row"><h2 style="font-size:16px;">🌍 World Reading Map</h2></div>
+        <div class="panel-head-row"><h2 style="font-size:16px;">World Reading Map</h2></div>
         <p class="goals-footnote" style="margin:0 0 14px;">A country lights up once you've logged a book set there — pick a country when you log a book.</p>
 <div id="world-map-wrap" class="reading-map-wrap">
 <svg
@@ -10141,7 +10164,7 @@ Place this code in the empty space below. */
 
     <div class="page" data-page="bucketlist" id="page-bucketlist">
       <section class="panel">
-        <p class="goals-footnote" style="margin:0;">Your calendar moved to the <strong>🗓 Calendar</strong> page, where events, trips, workouts and bucket-list items all show together. Add recurring plans below.</p>
+        <p class="goals-footnote" style="margin:0;">Your calendar moved to the <strong>Calendar</strong> page, where events, trips, workouts and bucket-list items all show together. Add recurring plans below.</p>
       </section>
 
       <section class="panel">
@@ -10158,7 +10181,7 @@ Place this code in the empty space below. */
       </section>
 
       <section class="panel">
-        <h2 style="margin-bottom:10px;">Bucket List 🪣</h2>
+        <h2 style="margin-bottom:10px;">Bucket List </h2>
         <p class="goals-footnote" style="margin:0 0 14px;">Add something you want to do, with the month you're aiming for it — items with a month land on the quarterly calendar above automatically.</p>
         <form id="bucket-form" class="beauty-form">
           <input type="text" id="bucket-title" placeholder="Something you want to do" maxlength="100">
@@ -10190,7 +10213,7 @@ Place this code in the empty space below. */
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden=""></div>
 
-  <script id="app-state" type="application/json">{"unit":"lb","routines":[{"id":"r1","name":"Full Body","exercises":[{"id":"x1","name":"Lunges","type":"strength","targetSets":3,"targetReps":"12"},{"id":"x2","name":"Squat","type":"strength","targetSets":3,"targetReps":""},{"id":"x3","name":"Plank","type":"strength","targetSets":3,"targetReps":"30 sec"},{"id":"x4","name":"Pull Up","type":"strength","targetSets":3,"targetReps":""},{"id":"x5","name":"DB Bent-Over Row","type":"strength","targetSets":3,"targetReps":""},{"id":"x6","name":"Curls","type":"strength","targetSets":3,"targetReps":""},{"id":"x7","name":"Stairmaster","type":"cardio","targetDuration":"10"}]},{"id":"r2","name":"Glutes & Hamstrings","exercises":[{"id":"x8","name":"Romanian Deadlift","type":"strength","targetSets":3,"targetReps":"10"},{"id":"x9","name":"Hip Thrust","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x10","name":"Bulgarian Split Squat","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x11","name":"Seated Hamstring Curl","type":"strength","targetSets":3,"targetReps":"12"},{"id":"x12","name":"Calf Raises","type":"strength","targetSets":3,"targetReps":"15"},{"id":"x13","name":"Stairmaster","type":"cardio","targetDuration":"15"}]},{"id":"r3","name":"Upper Body","exercises":[{"id":"x14","name":"Seated Row","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x15","name":"Assisted Pull Up","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x16","name":"Shoulder Press (Dumbbell)","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x17","name":"Cable Triceps Pushdown","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x18","name":"Hammer Curl (Dumbbell)","type":"strength","targetSets":2,"targetReps":"8"},{"id":"x19","name":"Dead Bug","type":"strength","targetSets":3,"targetReps":"8"}]},{"id":"r4","name":"Quads & Glutes","exercises":[{"id":"x20","name":"Leg Press","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x21","name":"Walking Lunges","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x22","name":"Hip Thrust","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x23","name":"Leg Extension","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x24","name":"Hip Abductor","type":"strength","targetSets":2,"targetReps":"8"},{"id":"x25","name":"Side Leg Raise","type":"strength","targetSets":3,"targetReps":"10"},{"id":"x26","name":"Stairmaster","type":"cardio","targetDuration":"10"}]},{"id":"r5","name":"Run","exercises":[{"id":"x27","name":"Run","type":"cardio","targetDistance":"3"}]}],"activeRoutineId":"r4","activeDate":"2026-08-30","schedule":["r4","r1",null,"r2",null,"r3","r5"],"sessions":[{"id":"smtdl7shlygd06","date":"2026-08-28","routineId":"r3","routineName":"Upper Body","finished":false,"exercises":[{"exerciseId":"x14","name":"Seated Row","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x15","name":"Assisted Pull Up","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x16","name":"Shoulder Press (Dumbbell)","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x17","name":"Cable Triceps Pushdown","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x18","name":"Hammer Curl (Dumbbell)","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x19","name":"Dead Bug","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""}]},{"id":"smte0k8jbxr9k7","date":"2026-08-29","routineId":"r5","routineName":"Run","finished":true,"exercises":[{"exerciseId":"x27","name":"Run","type":"cardio","duration":"2","distance":"","done":false,"note":"walk"}]},{"id":"smtfd22xku4uhz","date":"2026-08-30","routineId":"r4","routineName":"Quads & Glutes","finished":false,"exercises":[{"exerciseId":"x20","name":"Leg Press","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x21","name":"Walking Lunges","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x22","name":"Hip Thrust","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x23","name":"Leg Extension","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x24","name":"Hip Abductor","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x25","name":"Side Leg Raise","type":"strength","targetReps":"10","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x26","name":"Stairmaster","type":"cardio","duration":"10","distance":"","done":false,"note":""}]}],"restSeconds":90,"goalWeeks":[{"weekStart":"2026-08-24","days":{"calorie":[false,false,false,false,false,false,false],"bible":[false,false,false,false,false,false,false],"water":[0,0,0,0,0,3,0],"home":[false,false,false,false,false,false,false],"sleep":[false,false,false,false,false,false,false],"book":[false,false,false,false,false,false,false],"french":[false,false,false,false,false,false,false],"steps":[null,null,null,null,null,null,null]},"notes":{"bible":["Exodus 37–38","Exodus 37–38","Exodus 37–38","Exodus 37–38","Exodus 37–38","Exodus 37–38","Exodus 37–38"],"book":["","","","","","",""],"french":["","","","","","",""]}}],"babbelPointer":0,"activePage":"beauty","measureMetric":"weight","measurements":[],"meals":[],"grocery":[{"id":"gmtepyg4agpcqt","name":"Ground Turkey","category":"Protein","checked":false},{"id":"gmtf2amv08q7bz","name":"Banana","category":"Produce","checked":false,"fromPlan":true},{"id":"gmtf2amv0z8d98","name":"Honey","category":"Pantry","checked":false,"fromPlan":true},{"id":"gmtf2amv06kbgj","name":"Brown Rice","category":"Pantry","checked":false,"fromPlan":true},{"id":"gmtf2amv0czwis","name":"Carrots","category":"Produce","checked":false,"fromPlan":true},{"id":"gmtf2amv0b047c","name":"Chicken Thighs","category":"Protein","checked":false,"fromPlan":true},{"id":"gmtf2amv0lwoz3","name":"Sweet Potato","category":"Produce","checked":false,"fromPlan":true},{"id":"gmtf2amv0vmhui","name":"Green Beans","category":"Produce","checked":false,"fromPlan":true},{"id":"gmtf2amv18qrjw","name":"Oatmeal","category":"Pantry","checked":false,"fromPlan":true},{"id":"gmtf2amv1e2iwl","name":"Turkey Breast","category":"Protein","checked":false,"fromPlan":true},{"id":"gmtf2amv1ixoip","name":"Almond Butter","category":"Pantry","checked":false,"fromPlan":true},{"id":"gmtf2amv13iq11","name":"Cottage Cheese","category":"Dairy","checked":false,"fromPlan":true},{"id":"gmtf2amv1uymi4","name":"Chicken Breast","category":"Protein","checked":false,"fromPlan":true},{"id":"gmtf2amv13859i","name":"Spinach","category":"Produce","checked":false,"fromPlan":true},{"id":"gmtf2amv125934","name":"Chicken Wings","category":"Protein","checked":false,"fromPlan":true},{"id":"gmtf2amv198629","name":"Whole-Grain Bread","category":"Pantry","checked":false,"fromPlan":true},{"id":"gmtf5uusyioawt","name":"Greek Yogurt","category":"Dairy","checked":false,"fromPlan":true}],"travel":[{"id":"trvbali2026","place":"Bali (Girls Night Austin 2026)","notes":"Sep 27 – Oct 3, 2026 · Girls Night Austin (Veer Ventures, host Armaan) — women-only, max 12 travelers\n$2,699/person double occupancy + $885 single-occupancy supplement (you're going single occupancy) = $3,584 total — PAID IN FULL as of July 6, 2026, confirmed by Veer Ventures.\n\nFLIGHTS (confirmed — found in your email, booked via Delta):\nTwo separate confirmation numbers turned up under slightly different name spellings — worth double-checking whether this is a duplicate booking or a second ticket for a travel companion:\nConfirmation H5V7TK (YEIRY MABEL CHAVERRA CORDOBA, booked 6/17): AUS 8:00AM Sat Sep 26 → SLC → Seoul-Incheon 3:20PM Sat Sep 26 → Denpasar (Bali) 11:50PM Sun Sep 27 (DL7872, operated by Korean Air). Return: Denpasar 1:10AM Sat Oct 3 → Seoul-Incheon → Atlanta → Austin 8:19PM Sat Oct 3 (DL7873).\nConfirmation GV6BAR (YEIRY MABEL CHAVERRA, booked 6/16): same outbound (AUS → SLC → Seoul-Incheon Sat Sep 26 → Denpasar 11:50PM Sun Sep 27). Return: Denpasar 11:45PM Sat Oct 3 → Seoul-Incheon 7:55AM Sun Oct 4 → Atlanta → Austin 8:19PM Sun Oct 4 (DL7804).\nVeer Ventures has your 11:50PM Sun Sep 27 arrival on file and confirmed airport pickup will be arranged for that landing time.\n\nDAY-BY-DAY (best estimate from the Ubud + Seminyak split — Veer Ventures confirms the exact schedule closer to departure):\nDay 1 · Sat Sep 27 — Arrive DPS (Ngurah Rai) 11:50PM per the confirmed flight above, private airport transfer (arranged), welcome dinner\nDay 2 · Sun Sep 28 (Ubud, Villa Slow & Wellness) — Tirta Empul purification ritual (Melukat — a traditional Balinese Hindu cleansing ceremony; out of respect for local custom, guests menstruating at the time sit out the water portion, with a Balinese cooking class or silver jewelry-making class offered instead), Ubud Market\nDay 3 · Mon Sep 29 (Ubud) — Balinese massage & rose bath, floating breakfast, Bali Swing photoshoot\nDay 4 · Tue Sep 30 — Transfer Ubud → Seminyak\nDay 5 · Wed Oct 1 (Seminyak, W Bali – Seminyak) — ATV adventure, private beach club day (cabanas/food/drinks extra)\nDay 6 · Thu Oct 2 (Seminyak) — Optional orphanage volunteering, private photographer session, free time\nDay 7 · Fri Oct 3 — Departure (see confirmed flight times above)\n\nSTAY: Ubud — Villa Slow & Wellness, a private 12-bedroom estate in Nyuh Kuning (two connected villas, infinity pool, en-suite bathrooms, spa area, gym, shared yoga shala, daily housekeeping); note there's light daytime construction on a neighboring property. Seminyak — W Bali Seminyak, 3 nights. Roundtrip private airport transfers included.\nMEALS INCLUDED: daily breakfast, 3 lunches, welcome dinner, 1 floating breakfast\nNOT INCLUDED: flights, passport/visa, personal expenses, tips, travel insurance\nPACKING: mosquito repellent/bug spray, light comfortable clothing for warm tropical weather — Ubud roads are winding jungle terrain, which is normal. Full packing guidance is in the Bali 2026 Welcome Pack Veer Ventures sent (Canva link, in your email) and the Flight & Visa Guide (also Canva, sent with the flight-info request).\nLOGISTICS: Pre-Trip Call — Sun Sep 6, 2026, 2:00–3:30PM CDT via Google Meet (Veer Ventures) for packing tips and arrival details. Trip WhatsApp group is open (link in your email from Veer Ventures, \"Bali Babes, We Leave in 121 Days!\") — that's the main pre-trip and on-trip communication channel. Roommate pairing question is moot since you're single occupancy.","status":"planned","itinerary":"","emailFindings":{"checkedAt":"2026-08-29","items":[{"summary":"Big one: you're confirmed for SINGLE occupancy (not double) — the $885 supplement explains the higher $447.50/mo payments — and Veer Ventures confirmed the trip is PAID IN FULL as of July 6, 2026. Total cost was $2,699 + $885 = $3,584."},{"summary":"Got the actual property names: Ubud is \"Villa Slow & Wellness\" (12-bedroom private estate, Nyuh Kuning), and Seminyak is the W Bali – Seminyak for 3 nights — folded into the notes above."},{"summary":"Veer Ventures has your 11:50PM Sun Sep 27 arrival on file and confirmed your airport pickup is arranged for that landing time."},{"summary":"Found the trip WhatsApp group link, the Bali 2026 Welcome Pack, and the Flight & Visa Guide (all sent by Veer Ventures) — worth opening those directly in Gmail for the full packing list and group chat."},{"summary":"Found your Delta flight confirmations and folded the details into the notes above — two confirmation numbers (H5V7TK, GV6BAR) under slightly different name spellings, still worth a quick check that it's not a duplicate booking."}]}},{"id":"trvvrrjuldz5y","place":"Japan (Tokyo)","status":"wishlist","itinerary":"","dates":"","budget":"","highlights":"Your most-saved destination on TikTok — souvenir tips, a 2026 Japan guide, and a must-have-apps post all saved to your Travel collection.","notes":"SAVED FROM YOUR VIDEOS:\nYour most-saved destination — 3 videos in your Travel collection: souvenir tips, a 2026 Japan guide, and a must-have-apps roundup. Worth rewatching those 3 for the specific picks before you book.\n\nAim for early March, late May, September, or early December — you'll get pleasant weather and better prices than the famous cherry-blossom (late March–April) or fall-foliage (late October–November) windows, when flights and hotels can jump 50-150%. Budget roughly $2,000-3,500 per person for a 6-7 day trip covering flights from the US, mid-range lodging, food, a JR rail pass, and activities (approximate — can run leaner around $1,500-2,200 if you're scrappy, or push toward $4,500 for nicer hotels).\n\nMORE TO EXPLORE:\nThe teamLab digital-art museums, a day trip to Hakone or Nikko for a Mt. Fuji view, the Tsukiji/Toyosu fish market for breakfast sushi, and wandering Shibuya/Shinjuku at night plus the themed cafes Tokyo is famous for.\n\nTRAVELING SOLO:\nJapan is consistently rated one of the safest countries in the world for a woman traveling alone, including at night on public transit — the State Department keeps it at Level 1, Exercise Normal Precautions. Outside Tokyo/Osaka you may get curious stares as a visible foreigner, but that's rarely more than curiosity."},{"id":"trvnssg6tq4cu","place":"Egypt (Cairo & Giza)","status":"wishlist","itinerary":"","dates":"","budget":"","highlights":"Pyramids of Giza (horseback + flying-horse photoshoot idea saved) and a full 6-day Egypt itinerary saved.","notes":"SAVED FROM YOUR VIDEOS:\nPyramids of Giza — a horseback + \"flying horse\" photoshoot idea — plus a full 6-day Egypt itinerary, both saved to your collection.\n\nShoulder season — October or March–April — gives the best mix of comfortable temperatures and lower prices (15-25% cheaper than peak winter); avoid summer, when Cairo regularly tops 100°F. A 6-day trip runs roughly $1,200-2,600 per person all-in including US flights (or about $500-1,800 if you're already factoring flights separately) — figures vary a lot by hotel/tour style, so treat them as approximate.\n\nMORE TO EXPLORE:\nThe newly-opened Grand Egyptian Museum, a sunset felucca sail on the Nile, the Khan el-Khalili bazaar for shopping and food, and a side trip to Saqqara's step pyramid and the ancient city of Memphis.\n\nTRAVELING SOLO:\nEgypt sits at State Department Level 2, Exercise Increased Caution — the advisory specifically calls out harassment of women travelers alongside the more common pickpocketing/purse-snatching risk (the Sinai and Western Desert no-go zones are nowhere near the Cairo/Giza itinerary you've saved). A women's-focused or small-group guided tour rather than navigating independently, modest dress, and hotel-arranged drivers or Uber instead of street taxis or walking alone after dark all go a long way here."},{"id":"trv6xjg0hpg3p","place":"Yucatán, Mexico (cenotes)","status":"wishlist","itinerary":"","dates":"","budget":"~150 MXN entry (community tourism site)","highlights":"A community-tourism cenote near Kanxoc (close to Valladolid/Mérida) with a traditional Maya purification ceremony and swimming in a preserved cave cenote, away from the crowds.","notes":"SAVED FROM YOUR VIDEOS:\nA community-tourism cenote near Kanxoc (close to Valladolid/Mérida) with a traditional Maya purification ceremony and a swim in a preserved cave cenote, away from the crowds.\n\nDecember through April is the sweet spot — dry, cooler, and best for cenote swimming and ruin-hopping; May and November are good shoulder-season alternatives with fewer crowds, while June–October brings rain/hurricane risk but also whale shark season (June–September) and lower prices. Plan on roughly $700-1,500 per person for a few days based out of Valladolid or Mérida, including flights into Cancún or Mérida, ground transport, and lodging (approximate, and cheaper if paired onto a longer Mexico trip).\n\nMORE TO EXPLORE:\nChichén Itzá or the less-crowded Ek Balam ruins, more cenotes like Suytun and Zací, a flamingo tour at Ría Lagartos, and Mérida's Paseo de Montejo for colonial architecture and food.\n\nTRAVELING SOLO:\nGood news here: Yucatán state (and neighboring Campeche) is rated Level 1, Exercise Normal Precautions — one of the safest parts of Mexico for solo travel, well below Quintana Roo/Cancún's Level 2. Normal precautions apply; stick to well-reviewed cenote tour operators rather than unmarked roadside ones."},{"id":"trv1v2p6minqt","place":"Mexico City (CDMX)","status":"wishlist","itinerary":"","dates":"","budget":"","highlights":"Saved a budget breakdown for a short trip, plus a tip on the cheap Benito Juárez airport-to-city option.","notes":"SAVED FROM YOUR VIDEOS:\nA budget breakdown for a short CDMX trip, plus a tip on the cheap Benito Juárez airport-to-city option.\n\nSpring (March–May) is the best window — mild, around 70°F, with little rain — while June through October brings the rainy season and is best avoided. A 5-6 day trip typically runs $500-1,350 per person including flights, depending heavily on hotel choice and how much you eat out versus hit street stalls (approximate).\n\nMORE TO EXPLORE:\nThe Frida Kahlo Museum (Casa Azul), a day trip to the Teotihuacán pyramids, a trajinera boat ride through Xochimilco's canals, and the Coyoacán neighborhood for markets and mezcal.\n\nTRAVELING SOLO:\nMexico City is State Department Level 2, Exercise Increased Caution — the advisory's concern is crime outside the touristed core, especially after dark, not the well-traveled neighborhoods themselves. Base yourself in Roma Norte, Condesa, Polanco, or Centro Histórico, and take Uber rather than hailing street taxis."},{"id":"trvissqesssa3","place":"Southwest US road trip (Utah, Arizona & Sedona)","status":"wishlist","itinerary":"","dates":"","budget":"","highlights":"Girls-trip energy — hiking and adventuring across Utah/Arizona/Nevada, plus a chill Sedona wellness + Phoenix solo-travel itinerary.","notes":"SAVED FROM YOUR VIDEOS:\nGirls-trip energy — hiking and adventuring across Utah/Arizona/Nevada — plus a chill Sedona wellness + Phoenix solo-travel itinerary.\n\nSpring (March–May) or fall (September–November) are ideal — summer hits 100°F+ in lower elevations and winter brings snow at higher ones, so shoulder seasons balance weather, crowds, and price. For a 6-7 day road trip across Utah/Arizona/Sedona, figure roughly $1,500-2,500 per person covering flights, a rental car, lodging, national park fees, and a couple of guided activities (a rougher estimate than the others since costs swing a lot with how many parks and tours you pack in).\n\nMORE TO EXPLORE:\nA slot-canyon tour in Antelope Canyon, the classic Horseshoe Bend overlook, hiking in Zion or Bryce Canyon, and a red-rock Jeep tour around Sedona.\n\nTRAVELING SOLO:\nThis one's a domestic road trip, so no State Department advisory applies — the practical solo concerns are more logistical: cell service drops out for stretches inside the national parks, so download offline maps first. The touristed stops on this route (Sedona, Zion, Antelope Canyon, Horseshoe Bend) see heavy, diverse visitor traffic; the small towns you'll pass through between them are quieter and more rural, worth just being generally aware of as with any solo road trip through small-town America."},{"id":"trvkx5y021auc","place":"Alaska cruise (Inside Passage)","status":"wishlist","itinerary":"","dates":"","budget":"","highlights":"A 7-day Virgin Voyages Alaska cruise and a Juneau glacier stop (MSC Cruises) both saved.","notes":"SAVED FROM YOUR VIDEOS:\nA 7-day Virgin Voyages Alaska cruise, and a Juneau glacier stop on MSC Cruises — both saved.\n\nMay and September are the best-value months — May brings cooler weather and active glacier calving, September brings fall color and a shot at the northern lights — both roughly 30-50% cheaper than the July peak, when wildlife viewing is still solid but prices and crowds spike. A 7-night Inside Passage cruise runs about $1,500-5,000 per person all-in, with $2,500-4,000 a realistic mid-range target once airfare, gratuities, drinks, and excursions are added to the cabin fare.\n\nMORE TO EXPLORE:\nWhale-watching out of Juneau, Ketchikan's Misty Fjords and totem-pole sites, and Skagway's gold-rush history plus the scenic White Pass railway.\n\nTRAVELING SOLO:\nCruising is one of the lower-risk ways to travel solo as a woman — you're on the ship the whole way, and Inside Passage port towns (Juneau, Ketchikan, Skagway) are small, tourist-oriented, and see very little crime. Same general awareness on solo shore excursions applies as anywhere: book through the cruise line or a well-reviewed operator rather than an unmarked dockside tout."},{"id":"trvlnzi8bs13b","place":"Rome, Italy","status":"wishlist","itinerary":"","dates":"","budget":"","highlights":"Saved pickpocket/scam-avoidance tips — a first signal of interest worth digging into further.","notes":"SAVED FROM YOUR VIDEOS:\nPickpocket and scam-avoidance tips — your first save for this one, worth digging into further.\n\nApril–May and September–October are the sweet spot — mild, walkable weather with noticeably fewer crowds than peak summer; August is worth avoiding since it's brutally hot and many local shops/restaurants close for the season. Daily costs run around $170/person (lodging, food, transit, activities), so about $1,000-1,800 for 6 days excluding flights, or roughly $1,400-2,600 total once a US round-trip flight is added (approximate, varies a lot by season and hotel choice).\n\nMORE TO EXPLORE:\nA skip-the-line Colosseum/Roman Forum tour, the Vatican Museums and Sistine Chapel, an evening food-and-wine crawl through Trastevere, and a day trip to Pompeii or the Tivoli gardens if time allows.\n\nTRAVELING SOLO:\nItaly sits at State Department Level 1, Exercise Normal Precautions — the pickpocketing/scam risk you've already saved tips for is genuinely the main thing to watch (crowded metro cars, tourist sites, Termini station), not violent crime. Some solo women report catcalling around busy tourist areas — more an annoyance than a safety issue, but worth being ready for."},{"id":"trvhiln8dky90","place":"Nassau & Perfect Day at CocoCay, Bahamas","status":"wishlist","itinerary":"","dates":"","budget":"","highlights":"A Royal Caribbean private-island day (CocoCay) and a Nassau day-trip idea (resortforaday.com) both saved — pairs well with a Caribbean cruise.","notes":"SAVED FROM YOUR VIDEOS:\nA Royal Caribbean private-island day at CocoCay, and a Nassau day-trip idea (resortforaday.com) — both saved, and both pair well with a Caribbean cruise.\n\nShoulder season — spring (April–May) or November — gives good weather at lower prices than the pricier December–April high season, while hurricane season (June–November, peaking August–October) carries storm risk worth watching. Costs vary widely by trip style, but figure roughly $1,200-2,500 per person for a short cruise-plus-Nassau-stop itinerary, or somewhat more for a standalone all-inclusive stay (approximate — the Bahamas skews expensive relative to other Caribbean spots).\n\nMORE TO EXPLORE:\nBlue Lagoon Island for swimming with dolphins/stingrays, the Queen's Staircase and Fort Fincastle in Nassau's old town, an Atlantis Aquaventure day pass, and a reef snorkeling excursion.\n\nTRAVELING SOLO:\nWorth reading closely before booking a Nassau day trip: the Bahamas is State Department Level 2, and the advisory specifically warns of sexual assaults on jet skis and at Nassau's downtown beaches, plus tells travelers to stay alert around the \"Over the Hill\" area south of Shirley Street. CocoCay itself is a separate, Royal Caribbean-controlled private island and doesn't carry that risk — if you do go into Nassau, go with a vetted excursion (like the resortforaday.com day pass you saved) rather than exploring independently."},{"id":"trvcruiseaug2026","place":"Carnival Breeze — Western Caribbean","status":"visited","itinerary":"Sailed round-trip from Galveston, TX on the Carnival Breeze — a 4-day Western Caribbean cruise with a stop in Cozumel. Your first cruise! Add your own recap here whenever you're ready — favorite part, best food, what you'd do differently next time.","dates":"Aug 20–24, 2026","budget":"$352.19 in onboard extras booked ahead (excursion, specialty dining, Wi-Fi, gratuities) — your email confirmations don't show the base cabin fare itself. Before booking, solo pricing for this sailing was quoted at $1,170 (Oceanview) or $1,364 (Balcony) for one guest; the exact category you went with is on the invoice PDF attached to the July 21 booking-confirmation email.","highlights":"Your first cruise — 4-day Western Caribbean round trip from Galveston, TX with a stop in Cozumel, sailed on the Carnival Breeze.","notes":"Booking #BZ1B21 · Carnival Breeze (Carnival Cruise Line) · 4-Day Western Caribbean, round-trip from Galveston, TX — embarking Cruise Terminal 25 (CT25).\nBooked through Pacific Coast Travel (agent Heather Azzarito) using Cruise Certificate #158682 — originally a 2-guest interior-cabin certificate; you asked to sail solo instead. You're enrolled in Carnival Rewards (VIFP Club) as a Blue member, #9025242193.\n\nITINERARY:\nDay 1 · Thu Aug 20 — Depart Galveston, TX, 3:30 PM\nDay 2 · Fri Aug 21 — Fun Day at Sea\nDay 3 · Sat Aug 22 — Cozumel, Mexico, 9:00 AM – 5:00 PM\nDay 4 · Sun Aug 23 — Fun Day at Sea\nDay 5 · Mon Aug 24 — Return to Galveston, TX, 8:00 AM\n\nONBOARD & EXTRAS (booked ahead, $352.19 total):\nPower Snorkel, Beach & Pool Adventure — $92.99 (Cozumel shore excursion)\nThe Chef's Table — $124.00 (specialty dining experience)\nCucina del Capitano — $24.00 (specialty Italian dinner)\nSocial Wi-Fi Plan — $81.60 (connects through the Carnival HUB App once aboard)\nGratuities — $29.60\n\nLOGISTICS:\nRoadwork alert Carnival sent Aug 17: Harborside Drive near CT25 had lane closures for embarkation day — worth remembering if you sail from Galveston again. Drop-offs enter via 22nd Street, exit via 23rd Street.\nBooked and checked in online in advance; boarding pass + luggage tags printed ahead of sailing per Carnival's requirement.\n\nNOT CONFIRMED FROM EMAIL: the exact stateroom category you sailed in, and what you actually did in Cozumel — tell me either one and I'll fill it in here the same way as the Bali trip.","emailFindings":{"checkedAt":"2026-08-30","items":[{"summary":"Found the full booking: Carnival Breeze, Booking #BZ1B21, a 4-day Western Caribbean round-trip from Galveston, TX (Aug 20–24), booked through travel agent Heather Azzarito at Pacific Coast Travel using Cruise Certificate #158682."},{"summary":"Got the day-by-day itinerary from the booking confirmation: Galveston (depart Thu 3:30 PM) → sea day → Cozumel (Sat, 9 AM–5 PM) → sea day → back to Galveston (Mon, 8 AM)."},{"summary":"Found $352.19 in onboard extras booked ahead of the cruise: a Cozumel snorkel/beach excursion, The Chef's Table, Cucina del Capitano specialty dinner, a Wi-Fi plan, and gratuities — folded into the notes above."},{"summary":"The certificate you used was originally priced for 2 guests in an interior cabin; your email shows you asked to sail solo instead and were quoted $1,170 (Oceanview) or $1,364 (Balcony) for one guest on this sailing — the invoice PDF attached to the July 21 confirmation email should show which one you actually booked, since the order-confirmation email only itemized the add-on extras, not the base cabin fare."},{"summary":"You're enrolled in Carnival Rewards (VIFP Club) as a Blue member, #9025242193 — worth using for future Carnival bookings."}]}}],"beautyProducts":[{"id":"bpmtfbxhoe5dagn","name":"Naturium Sensitive Skin Body Wash","category":"Body Care","rating":5,"comment":"","stillUsing":true,"dateAdded":"2026-08-29","finishedDate":null,"brand":""}],"finance":{"income":6500,"savingsGoal":null,"debts":[{"id":"d4uhgrrj2d","name":"Personal Loan","balance":5157.36,"minPayment":187.92,"apr":0},{"id":"dg4h0ahzyw","name":"Toyota Auto Loan","balance":26500.9,"minPayment":510,"apr":0},{"id":"dgkopyc6zb","name":"Car Repair Loan","balance":924,"minPayment":200,"apr":0},{"id":"dcreditcard1","name":"Credit Card","balance":null,"minPayment":null,"apr":null}],"expenses":[{"id":"e6sqozgu01","name":"Groceries","amount":539},{"id":"ezpkogtvyy","name":"Dining & Drinks","amount":300},{"id":"ec615a99bb","name":"Car (gas/maintenance)","amount":77.5},{"id":"ep8irln2dj","name":"Other Transport","amount":65.83},{"id":"e3uc9e6j79","name":"Education","amount":230},{"id":"eh4ev9qwns","name":"Entertainment","amount":128.08},{"id":"e9x41hlhu1","name":"Gym","amount":32.46},{"id":"eccbw4sffk","name":"Healthcare","amount":39.83},{"id":"eri6dx9eny","name":"Insurance","amount":376},{"id":"e1u98twqw7","name":"Other","amount":100},{"id":"erentbilt","name":"Rent (Bilt)","amount":1514.33},{"id":"eutilitiese","name":"Utilities (electric/phone/internet)","amount":206.33},{"id":"esubscripti","name":"Subscriptions (Prime, Apple, Netflix, Mint Mobile)","amount":20.33}],"trips":[{"id":"tbali2026","name":"Bali trip (Girls Night Austin 2026)","cost":3584}],"budgetCheck":{"checkedAt":"2026-08-30","income":6500,"knownOutflow":4327.61,"surplus":2172.39,"onTrack":true,"notes":["Rent, Utilities, and Subscriptions above are now filled in from what you've budgeted for them inside Copilot Money ($1,514.33 / $206.33 / $20.33 per month) — these are your set budgets there, not confirmed real charges, since Copilot can't see the actual transactions yet.","PatientFi's balance and minimum payment still aren't exposed by Copilot — if it carries a real monthly payment, your actual room is smaller than the number above until that's filled in.","Car Repair Loan ($924 balance) has no minimum payment on file either — likely a small additional monthly amount once you add it.","This compares your budget and known bills against your stated income, not your actual spending this cycle — Copilot's Plaid gap means it can't see your checking/debit activity yet, so treat this as a plan check, not a real transaction review."]},"savingsGoalDate":null},"mealPlan":[],"pantry":[{"id":"pmtf4fj8idmx06","name":"eggs","amount":"1"}],"saleWatch":{"checkedAt":"2026-08-29","items":[{"store":"Ulta","product":"Too Faced Born This Way Super Coverage Concealer","deal":"$18 (was $36)","note":"Today's deal in the 21 Days of Beauty event — same brand as your curated bronzer pick."},{"store":"Ulta","product":"Clinique Even Better Makeup Foundation","deal":"50% off, live Sep 13","note":"Same Even Better line as your curated Clinical Serum foundation pick, but a different formula within it — confirm the exact one before buying."},{"store":"Ulta","product":"bareMinerals ORIGINAL Pressed Powder Foundation","deal":"50% off, live Sep 6","note":"Same bareMinerals Original line as your curated loose-mineral pick — this is the pressed-powder version, so double-check before buying."},{"store":"Ulta","product":"bareMinerals — select makeup","deal":"50% off through Sep 3","note":"Broad markdown across the brand — worth browsing for your GEN NUDE Blonzer blush pick."},{"store":"Ulta","product":"Fenty Beauty — select primers & setting spray","deal":"50% off through Sep 3 / Sep 16","note":"Not your Soft'Lit foundation specifically, but Fenty is featured through the event — worth checking back."},{"store":"Ulta","product":"Bobbi Brown — select eyeshadow sticks","deal":"50% off, live Sep 11","note":"Not your Matte Bronzing Powder bronzer specifically, but Bobbi Brown is featured that week — worth a look."}],"note":"Ulta's 21+ Days of Beauty event runs Aug 28–Sep 17, 2026 with rotating daily/weekly 50% off deals — none of today's featured items are the exact products in your Curated Picks, but several are from the same brand lines, so it's worth checking back as the event rotates through Sep 17. Sephora doesn't have a matching sitewide sale live right now (their last Savings Event has ended) — just a small day-to-day \"One-Day Deals\" rotation with no confirmed matches to your picks today. This refreshes automatically once a week."},"biblePointer":1,"books":[{"id":"bkmtfc3kbjaet5b","title":"Kensington Beach: Loss and Survival on the Streets of Philadelphia by Budd Micha","rating":5,"dateAdded":"2026-08-29","author":"","genre":"","monthRead":null}],"bookBingo":{"done":[false,false,false,false,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false,false,false]},"bucketList":[{"id":"bl-cxl","title":"CXL 2.0 eLearning Course","url":"https://www.mindshare.com/elearning-course/comprehensive-cxl-20-elearning-course","targetMonth":null,"weekdays":[],"done":false,"dateAdded":"2026-08-30"}],"calendarEvents":[{"id":"ce-run","title":"🏃 Run","date":null,"month":null,"weekdays":[6],"startTime":"08:00","durationMin":120},{"id":"ce-2","title":"Kickball for CHILL People Pt2","date":"2026-07-02","month":null,"weekdays":[],"startTime":"18:30","durationMin":180},{"id":"ce-3","title":"Nails + Pedicure (Destiny Allen)","date":"2026-07-19","month":null,"weekdays":[],"startTime":"10:30","durationMin":270},{"id":"ce-4","title":"Auntie's House: Groove Back","date":"2026-07-19","month":null,"weekdays":[],"startTime":"16:00","durationMin":360},{"id":"ce-5","title":"SWE Latinos Kick Off Meeting","date":"2026-07-21","month":null,"weekdays":[],"startTime":"17:00","durationMin":60},{"id":"ce-6","title":"Ill Manners 10yr Anniversary","date":"2026-07-23","month":null,"weekdays":[],"startTime":"19:00","durationMin":60},{"id":"ce-7","title":"Ryan's bday","date":"2026-07-31","month":null,"weekdays":[],"startTime":null,"durationMin":60},{"id":"ce-8","title":"Perreo Club F2F @ Coconut Club","date":"2026-07-31","month":null,"weekdays":[],"startTime":"21:00","durationMin":120},{"id":"ce-9","title":"SWE Latinos Leadership Meeting","date":"2026-08-13","month":null,"weekdays":[],"startTime":"17:00","durationMin":60},{"id":"ce-10","title":"Nails (Destiny Allen)","date":"2026-08-19","month":null,"weekdays":[],"startTime":"13:00","durationMin":150},{"id":"ce-11","title":"GEICO vehicle appointment","date":"2026-08-25","month":null,"weekdays":[],"startTime":"13:00","durationMin":60},{"id":"ce-12","title":"LinkedIn Workshop (Claudia Román)","date":"2026-09-03","month":null,"weekdays":[],"startTime":"16:30","durationMin":60},{"id":"ce-13","title":"Bali Trip Pre-Trip Call","date":"2026-09-06","month":null,"weekdays":[],"startTime":"13:00","durationMin":90},{"id":"ce-14","title":"Auntie's House: Mi Casa, Su Casa","date":"2026-09-13","month":null,"weekdays":[],"startTime":"16:00","durationMin":300},{"id":"ce-15","title":"juanca bday","date":"2026-11-13","month":null,"weekdays":[],"startTime":null,"durationMin":60},{"id":"ce-16","title":"✈️ Flight to Salt Lake City (DL 2618)","date":"2026-09-26","month":null,"weekdays":[],"startTime":"08:00","durationMin":120},{"id":"ce-17","title":"✈️ Flight to Seoul (DL 173)","date":"2026-09-26","month":null,"weekdays":[],"startTime":"12:15","durationMin":840},{"id":"ce-18","title":"✈️ Flight to Denpasar (DL 7872)","date":"2026-09-27","month":null,"weekdays":[],"startTime":"04:00","durationMin":480},{"id":"ce-19","title":"✈️ Flight to Seoul (DL 7873)","date":"2026-10-02","month":null,"weekdays":[],"startTime":"12:00","durationMin":480},{"id":"ce-20","title":"✈️ Flight to Atlanta (DL 188)","date":"2026-10-03","month":null,"weekdays":[],"startTime":"02:30","durationMin":840},{"id":"ce-21","title":"✈️ Flight to Seoul (DL 7804)","date":"2026-10-03","month":null,"weekdays":[],"startTime":"10:30","durationMin":480},{"id":"ce-22","title":"✈️ Flight to Austin (DL 1170)","date":"2026-10-03","month":null,"weekdays":[],"startTime":"18:00","durationMin":120}]}</script>
+  <script id="app-state" type="application/json">{"unit":"lb","routines":[{"id":"r1","name":"Full Body","exercises":[{"id":"x1","name":"Lunges","type":"strength","targetSets":3,"targetReps":"12"},{"id":"x2","name":"Squat","type":"strength","targetSets":3,"targetReps":""},{"id":"x3","name":"Plank","type":"strength","targetSets":3,"targetReps":"30 sec"},{"id":"x4","name":"Pull Up","type":"strength","targetSets":3,"targetReps":""},{"id":"x5","name":"DB Bent-Over Row","type":"strength","targetSets":3,"targetReps":""},{"id":"x6","name":"Curls","type":"strength","targetSets":3,"targetReps":""},{"id":"x7","name":"Stairmaster","type":"cardio","targetDuration":"10"}]},{"id":"r2","name":"Glutes & Hamstrings","exercises":[{"id":"x8","name":"Romanian Deadlift","type":"strength","targetSets":3,"targetReps":"10"},{"id":"x9","name":"Hip Thrust","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x10","name":"Bulgarian Split Squat","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x11","name":"Seated Hamstring Curl","type":"strength","targetSets":3,"targetReps":"12"},{"id":"x12","name":"Calf Raises","type":"strength","targetSets":3,"targetReps":"15"},{"id":"x13","name":"Stairmaster","type":"cardio","targetDuration":"15"}]},{"id":"r3","name":"Upper Body","exercises":[{"id":"x14","name":"Seated Row","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x15","name":"Assisted Pull Up","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x16","name":"Shoulder Press (Dumbbell)","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x17","name":"Cable Triceps Pushdown","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x18","name":"Hammer Curl (Dumbbell)","type":"strength","targetSets":2,"targetReps":"8"},{"id":"x19","name":"Dead Bug","type":"strength","targetSets":3,"targetReps":"8"}]},{"id":"r4","name":"Quads & Glutes","exercises":[{"id":"x20","name":"Leg Press","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x21","name":"Walking Lunges","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x22","name":"Hip Thrust","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x23","name":"Leg Extension","type":"strength","targetSets":3,"targetReps":"8"},{"id":"x24","name":"Hip Abductor","type":"strength","targetSets":2,"targetReps":"8"},{"id":"x25","name":"Side Leg Raise","type":"strength","targetSets":3,"targetReps":"10"},{"id":"x26","name":"Stairmaster","type":"cardio","targetDuration":"10"}]},{"id":"r5","name":"Run","exercises":[{"id":"x27","name":"Run","type":"cardio","targetDistance":"3"}]}],"activeRoutineId":"r4","activeDate":"2026-08-30","schedule":["r4","r1",null,"r2",null,"r3","r5"],"sessions":[{"id":"smtdl7shlygd06","date":"2026-08-28","routineId":"r3","routineName":"Upper Body","finished":false,"exercises":[{"exerciseId":"x14","name":"Seated Row","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x15","name":"Assisted Pull Up","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x16","name":"Shoulder Press (Dumbbell)","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x17","name":"Cable Triceps Pushdown","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x18","name":"Hammer Curl (Dumbbell)","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x19","name":"Dead Bug","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""}]},{"id":"smte0k8jbxr9k7","date":"2026-08-29","routineId":"r5","routineName":"Run","finished":true,"exercises":[{"exerciseId":"x27","name":"Run","type":"cardio","duration":"2","distance":"","done":false,"note":"walk"}]},{"id":"smtfd22xku4uhz","date":"2026-08-30","routineId":"r4","routineName":"Quads & Glutes","finished":false,"exercises":[{"exerciseId":"x20","name":"Leg Press","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x21","name":"Walking Lunges","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x22","name":"Hip Thrust","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x23","name":"Leg Extension","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x24","name":"Hip Abductor","type":"strength","targetReps":"8","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x25","name":"Side Leg Raise","type":"strength","targetReps":"10","sets":[{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false},{"reps":"","weight":"","done":false}],"note":""},{"exerciseId":"x26","name":"Stairmaster","type":"cardio","duration":"10","distance":"","done":false,"note":""}]}],"restSeconds":90,"goalWeeks":[{"weekStart":"2026-08-24","days":{"calorie":[false,false,false,false,false,false,false],"bible":[false,false,false,false,false,false,false],"water":[0,0,0,0,0,3,0],"home":[false,false,false,false,false,false,false],"sleep":[false,false,false,false,false,false,false],"book":[false,false,false,false,false,false,false],"french":[false,false,false,false,false,false,false],"steps":[null,null,null,null,null,null,null]},"notes":{"bible":["Exodus 37–38","Exodus 37–38","Exodus 37–38","Exodus 37–38","Exodus 37–38","Exodus 37–38","Exodus 37–38"],"book":["","","","","","",""],"french":["","","","","","",""]}}],"babbelPointer":0,"activePage":"beauty","measureMetric":"weight","measurements":[],"meals":[],"grocery":[{"id":"gmtepyg4agpcqt","name":"Ground Turkey","category":"Protein","checked":false},{"id":"gmtf2amv08q7bz","name":"Banana","category":"Produce","checked":false,"fromPlan":true},{"id":"gmtf2amv0z8d98","name":"Honey","category":"Pantry","checked":false,"fromPlan":true},{"id":"gmtf2amv06kbgj","name":"Brown Rice","category":"Pantry","checked":false,"fromPlan":true},{"id":"gmtf2amv0czwis","name":"Carrots","category":"Produce","checked":false,"fromPlan":true},{"id":"gmtf2amv0b047c","name":"Chicken Thighs","category":"Protein","checked":false,"fromPlan":true},{"id":"gmtf2amv0lwoz3","name":"Sweet Potato","category":"Produce","checked":false,"fromPlan":true},{"id":"gmtf2amv0vmhui","name":"Green Beans","category":"Produce","checked":false,"fromPlan":true},{"id":"gmtf2amv18qrjw","name":"Oatmeal","category":"Pantry","checked":false,"fromPlan":true},{"id":"gmtf2amv1e2iwl","name":"Turkey Breast","category":"Protein","checked":false,"fromPlan":true},{"id":"gmtf2amv1ixoip","name":"Almond Butter","category":"Pantry","checked":false,"fromPlan":true},{"id":"gmtf2amv13iq11","name":"Cottage Cheese","category":"Dairy","checked":false,"fromPlan":true},{"id":"gmtf2amv1uymi4","name":"Chicken Breast","category":"Protein","checked":false,"fromPlan":true},{"id":"gmtf2amv13859i","name":"Spinach","category":"Produce","checked":false,"fromPlan":true},{"id":"gmtf2amv125934","name":"Chicken Wings","category":"Protein","checked":false,"fromPlan":true},{"id":"gmtf2amv198629","name":"Whole-Grain Bread","category":"Pantry","checked":false,"fromPlan":true},{"id":"gmtf5uusyioawt","name":"Greek Yogurt","category":"Dairy","checked":false,"fromPlan":true}],"travel":[{"id":"trvbali2026","place":"Bali (Girls Night Austin 2026)","notes":"Sep 27 – Oct 3, 2026 · Girls Night Austin (Veer Ventures, host Armaan) — women-only, max 12 travelers\n$2,699/person double occupancy + $885 single-occupancy supplement (you're going single occupancy) = $3,584 total — PAID IN FULL as of July 6, 2026, confirmed by Veer Ventures.\n\nFLIGHTS (confirmed — found in your email, booked via Delta):\nTwo separate confirmation numbers turned up under slightly different name spellings — worth double-checking whether this is a duplicate booking or a second ticket for a travel companion:\nConfirmation H5V7TK (YEIRY MABEL CHAVERRA CORDOBA, booked 6/17): AUS 8:00AM Sat Sep 26 → SLC → Seoul-Incheon 3:20PM Sat Sep 26 → Denpasar (Bali) 11:50PM Sun Sep 27 (DL7872, operated by Korean Air). Return: Denpasar 1:10AM Sat Oct 3 → Seoul-Incheon → Atlanta → Austin 8:19PM Sat Oct 3 (DL7873).\nConfirmation GV6BAR (YEIRY MABEL CHAVERRA, booked 6/16): same outbound (AUS → SLC → Seoul-Incheon Sat Sep 26 → Denpasar 11:50PM Sun Sep 27). Return: Denpasar 11:45PM Sat Oct 3 → Seoul-Incheon 7:55AM Sun Oct 4 → Atlanta → Austin 8:19PM Sun Oct 4 (DL7804).\nVeer Ventures has your 11:50PM Sun Sep 27 arrival on file and confirmed airport pickup will be arranged for that landing time.\n\nDAY-BY-DAY (best estimate from the Ubud + Seminyak split — Veer Ventures confirms the exact schedule closer to departure):\nDay 1 · Sat Sep 27 — Arrive DPS (Ngurah Rai) 11:50PM per the confirmed flight above, private airport transfer (arranged), welcome dinner\nDay 2 · Sun Sep 28 (Ubud, Villa Slow & Wellness) — Tirta Empul purification ritual (Melukat — a traditional Balinese Hindu cleansing ceremony; out of respect for local custom, guests menstruating at the time sit out the water portion, with a Balinese cooking class or silver jewelry-making class offered instead), Ubud Market\nDay 3 · Mon Sep 29 (Ubud) — Balinese massage & rose bath, floating breakfast, Bali Swing photoshoot\nDay 4 · Tue Sep 30 — Transfer Ubud → Seminyak\nDay 5 · Wed Oct 1 (Seminyak, W Bali – Seminyak) — ATV adventure, private beach club day (cabanas/food/drinks extra)\nDay 6 · Thu Oct 2 (Seminyak) — Optional orphanage volunteering, private photographer session, free time\nDay 7 · Fri Oct 3 — Departure (see confirmed flight times above)\n\nSTAY: Ubud — Villa Slow & Wellness, a private 12-bedroom estate in Nyuh Kuning (two connected villas, infinity pool, en-suite bathrooms, spa area, gym, shared yoga shala, daily housekeeping); note there's light daytime construction on a neighboring property. Seminyak — W Bali Seminyak, 3 nights. Roundtrip private airport transfers included.\nMEALS INCLUDED: daily breakfast, 3 lunches, welcome dinner, 1 floating breakfast\nNOT INCLUDED: flights, passport/visa, personal expenses, tips, travel insurance\nPACKING: mosquito repellent/bug spray, light comfortable clothing for warm tropical weather — Ubud roads are winding jungle terrain, which is normal. Full packing guidance is in the Bali 2026 Welcome Pack Veer Ventures sent (Canva link, in your email) and the Flight & Visa Guide (also Canva, sent with the flight-info request).\nLOGISTICS: Pre-Trip Call — Sun Sep 6, 2026, 2:00–3:30PM CDT via Google Meet (Veer Ventures) for packing tips and arrival details. Trip WhatsApp group is open (link in your email from Veer Ventures, \"Bali Babes, We Leave in 121 Days!\") — that's the main pre-trip and on-trip communication channel. Roommate pairing question is moot since you're single occupancy.","status":"planned","itinerary":"","emailFindings":{"checkedAt":"2026-08-29","items":[{"summary":"Big one: you're confirmed for SINGLE occupancy (not double) — the $885 supplement explains the higher $447.50/mo payments — and Veer Ventures confirmed the trip is PAID IN FULL as of July 6, 2026. Total cost was $2,699 + $885 = $3,584."},{"summary":"Got the actual property names: Ubud is \"Villa Slow & Wellness\" (12-bedroom private estate, Nyuh Kuning), and Seminyak is the W Bali – Seminyak for 3 nights — folded into the notes above."},{"summary":"Veer Ventures has your 11:50PM Sun Sep 27 arrival on file and confirmed your airport pickup is arranged for that landing time."},{"summary":"Found the trip WhatsApp group link, the Bali 2026 Welcome Pack, and the Flight & Visa Guide (all sent by Veer Ventures) — worth opening those directly in Gmail for the full packing list and group chat."},{"summary":"Found your Delta flight confirmations and folded the details into the notes above — two confirmation numbers (H5V7TK, GV6BAR) under slightly different name spellings, still worth a quick check that it's not a duplicate booking."}]}},{"id":"trvvrrjuldz5y","place":"Japan (Tokyo)","status":"wishlist","itinerary":"","dates":"","budget":"","highlights":"Your most-saved destination on TikTok — souvenir tips, a 2026 Japan guide, and a must-have-apps post all saved to your Travel collection.","notes":"SAVED FROM YOUR VIDEOS:\nYour most-saved destination — 3 videos in your Travel collection: souvenir tips, a 2026 Japan guide, and a must-have-apps roundup. Worth rewatching those 3 for the specific picks before you book.\n\nAim for early March, late May, September, or early December — you'll get pleasant weather and better prices than the famous cherry-blossom (late March–April) or fall-foliage (late October–November) windows, when flights and hotels can jump 50-150%. Budget roughly $2,000-3,500 per person for a 6-7 day trip covering flights from the US, mid-range lodging, food, a JR rail pass, and activities (approximate — can run leaner around $1,500-2,200 if you're scrappy, or push toward $4,500 for nicer hotels).\n\nMORE TO EXPLORE:\nThe teamLab digital-art museums, a day trip to Hakone or Nikko for a Mt. Fuji view, the Tsukiji/Toyosu fish market for breakfast sushi, and wandering Shibuya/Shinjuku at night plus the themed cafes Tokyo is famous for.\n\nTRAVELING SOLO:\nJapan is consistently rated one of the safest countries in the world for a woman traveling alone, including at night on public transit — the State Department keeps it at Level 1, Exercise Normal Precautions. Outside Tokyo/Osaka you may get curious stares as a visible foreigner, but that's rarely more than curiosity."},{"id":"trvnssg6tq4cu","place":"Egypt (Cairo & Giza)","status":"wishlist","itinerary":"","dates":"","budget":"","highlights":"Pyramids of Giza (horseback + flying-horse photoshoot idea saved) and a full 6-day Egypt itinerary saved.","notes":"SAVED FROM YOUR VIDEOS:\nPyramids of Giza — a horseback + \"flying horse\" photoshoot idea — plus a full 6-day Egypt itinerary, both saved to your collection.\n\nShoulder season — October or March–April — gives the best mix of comfortable temperatures and lower prices (15-25% cheaper than peak winter); avoid summer, when Cairo regularly tops 100°F. A 6-day trip runs roughly $1,200-2,600 per person all-in including US flights (or about $500-1,800 if you're already factoring flights separately) — figures vary a lot by hotel/tour style, so treat them as approximate.\n\nMORE TO EXPLORE:\nThe newly-opened Grand Egyptian Museum, a sunset felucca sail on the Nile, the Khan el-Khalili bazaar for shopping and food, and a side trip to Saqqara's step pyramid and the ancient city of Memphis.\n\nTRAVELING SOLO:\nEgypt sits at State Department Level 2, Exercise Increased Caution — the advisory specifically calls out harassment of women travelers alongside the more common pickpocketing/purse-snatching risk (the Sinai and Western Desert no-go zones are nowhere near the Cairo/Giza itinerary you've saved). A women's-focused or small-group guided tour rather than navigating independently, modest dress, and hotel-arranged drivers or Uber instead of street taxis or walking alone after dark all go a long way here."},{"id":"trv6xjg0hpg3p","place":"Yucatán, Mexico (cenotes)","status":"wishlist","itinerary":"","dates":"","budget":"~150 MXN entry (community tourism site)","highlights":"A community-tourism cenote near Kanxoc (close to Valladolid/Mérida) with a traditional Maya purification ceremony and swimming in a preserved cave cenote, away from the crowds.","notes":"SAVED FROM YOUR VIDEOS:\nA community-tourism cenote near Kanxoc (close to Valladolid/Mérida) with a traditional Maya purification ceremony and a swim in a preserved cave cenote, away from the crowds.\n\nDecember through April is the sweet spot — dry, cooler, and best for cenote swimming and ruin-hopping; May and November are good shoulder-season alternatives with fewer crowds, while June–October brings rain/hurricane risk but also whale shark season (June–September) and lower prices. Plan on roughly $700-1,500 per person for a few days based out of Valladolid or Mérida, including flights into Cancún or Mérida, ground transport, and lodging (approximate, and cheaper if paired onto a longer Mexico trip).\n\nMORE TO EXPLORE:\nChichén Itzá or the less-crowded Ek Balam ruins, more cenotes like Suytun and Zací, a flamingo tour at Ría Lagartos, and Mérida's Paseo de Montejo for colonial architecture and food.\n\nTRAVELING SOLO:\nGood news here: Yucatán state (and neighboring Campeche) is rated Level 1, Exercise Normal Precautions — one of the safest parts of Mexico for solo travel, well below Quintana Roo/Cancún's Level 2. Normal precautions apply; stick to well-reviewed cenote tour operators rather than unmarked roadside ones."},{"id":"trv1v2p6minqt","place":"Mexico City (CDMX)","status":"wishlist","itinerary":"","dates":"","budget":"","highlights":"Saved a budget breakdown for a short trip, plus a tip on the cheap Benito Juárez airport-to-city option.","notes":"SAVED FROM YOUR VIDEOS:\nA budget breakdown for a short CDMX trip, plus a tip on the cheap Benito Juárez airport-to-city option.\n\nSpring (March–May) is the best window — mild, around 70°F, with little rain — while June through October brings the rainy season and is best avoided. A 5-6 day trip typically runs $500-1,350 per person including flights, depending heavily on hotel choice and how much you eat out versus hit street stalls (approximate).\n\nMORE TO EXPLORE:\nThe Frida Kahlo Museum (Casa Azul), a day trip to the Teotihuacán pyramids, a trajinera boat ride through Xochimilco's canals, and the Coyoacán neighborhood for markets and mezcal.\n\nTRAVELING SOLO:\nMexico City is State Department Level 2, Exercise Increased Caution — the advisory's concern is crime outside the touristed core, especially after dark, not the well-traveled neighborhoods themselves. Base yourself in Roma Norte, Condesa, Polanco, or Centro Histórico, and take Uber rather than hailing street taxis."},{"id":"trvissqesssa3","place":"Southwest US road trip (Utah, Arizona & Sedona)","status":"wishlist","itinerary":"","dates":"","budget":"","highlights":"Girls-trip energy — hiking and adventuring across Utah/Arizona/Nevada, plus a chill Sedona wellness + Phoenix solo-travel itinerary.","notes":"SAVED FROM YOUR VIDEOS:\nGirls-trip energy — hiking and adventuring across Utah/Arizona/Nevada — plus a chill Sedona wellness + Phoenix solo-travel itinerary.\n\nSpring (March–May) or fall (September–November) are ideal — summer hits 100°F+ in lower elevations and winter brings snow at higher ones, so shoulder seasons balance weather, crowds, and price. For a 6-7 day road trip across Utah/Arizona/Sedona, figure roughly $1,500-2,500 per person covering flights, a rental car, lodging, national park fees, and a couple of guided activities (a rougher estimate than the others since costs swing a lot with how many parks and tours you pack in).\n\nMORE TO EXPLORE:\nA slot-canyon tour in Antelope Canyon, the classic Horseshoe Bend overlook, hiking in Zion or Bryce Canyon, and a red-rock Jeep tour around Sedona.\n\nTRAVELING SOLO:\nThis one's a domestic road trip, so no State Department advisory applies — the practical solo concerns are more logistical: cell service drops out for stretches inside the national parks, so download offline maps first. The touristed stops on this route (Sedona, Zion, Antelope Canyon, Horseshoe Bend) see heavy, diverse visitor traffic; the small towns you'll pass through between them are quieter and more rural, worth just being generally aware of as with any solo road trip through small-town America."},{"id":"trvkx5y021auc","place":"Alaska cruise (Inside Passage)","status":"wishlist","itinerary":"","dates":"","budget":"","highlights":"A 7-day Virgin Voyages Alaska cruise and a Juneau glacier stop (MSC Cruises) both saved.","notes":"SAVED FROM YOUR VIDEOS:\nA 7-day Virgin Voyages Alaska cruise, and a Juneau glacier stop on MSC Cruises — both saved.\n\nMay and September are the best-value months — May brings cooler weather and active glacier calving, September brings fall color and a shot at the northern lights — both roughly 30-50% cheaper than the July peak, when wildlife viewing is still solid but prices and crowds spike. A 7-night Inside Passage cruise runs about $1,500-5,000 per person all-in, with $2,500-4,000 a realistic mid-range target once airfare, gratuities, drinks, and excursions are added to the cabin fare.\n\nMORE TO EXPLORE:\nWhale-watching out of Juneau, Ketchikan's Misty Fjords and totem-pole sites, and Skagway's gold-rush history plus the scenic White Pass railway.\n\nTRAVELING SOLO:\nCruising is one of the lower-risk ways to travel solo as a woman — you're on the ship the whole way, and Inside Passage port towns (Juneau, Ketchikan, Skagway) are small, tourist-oriented, and see very little crime. Same general awareness on solo shore excursions applies as anywhere: book through the cruise line or a well-reviewed operator rather than an unmarked dockside tout."},{"id":"trvlnzi8bs13b","place":"Rome, Italy","status":"wishlist","itinerary":"","dates":"","budget":"","highlights":"Saved pickpocket/scam-avoidance tips — a first signal of interest worth digging into further.","notes":"SAVED FROM YOUR VIDEOS:\nPickpocket and scam-avoidance tips — your first save for this one, worth digging into further.\n\nApril–May and September–October are the sweet spot — mild, walkable weather with noticeably fewer crowds than peak summer; August is worth avoiding since it's brutally hot and many local shops/restaurants close for the season. Daily costs run around $170/person (lodging, food, transit, activities), so about $1,000-1,800 for 6 days excluding flights, or roughly $1,400-2,600 total once a US round-trip flight is added (approximate, varies a lot by season and hotel choice).\n\nMORE TO EXPLORE:\nA skip-the-line Colosseum/Roman Forum tour, the Vatican Museums and Sistine Chapel, an evening food-and-wine crawl through Trastevere, and a day trip to Pompeii or the Tivoli gardens if time allows.\n\nTRAVELING SOLO:\nItaly sits at State Department Level 1, Exercise Normal Precautions — the pickpocketing/scam risk you've already saved tips for is genuinely the main thing to watch (crowded metro cars, tourist sites, Termini station), not violent crime. Some solo women report catcalling around busy tourist areas — more an annoyance than a safety issue, but worth being ready for."},{"id":"trvhiln8dky90","place":"Nassau & Perfect Day at CocoCay, Bahamas","status":"wishlist","itinerary":"","dates":"","budget":"","highlights":"A Royal Caribbean private-island day (CocoCay) and a Nassau day-trip idea (resortforaday.com) both saved — pairs well with a Caribbean cruise.","notes":"SAVED FROM YOUR VIDEOS:\nA Royal Caribbean private-island day at CocoCay, and a Nassau day-trip idea (resortforaday.com) — both saved, and both pair well with a Caribbean cruise.\n\nShoulder season — spring (April–May) or November — gives good weather at lower prices than the pricier December–April high season, while hurricane season (June–November, peaking August–October) carries storm risk worth watching. Costs vary widely by trip style, but figure roughly $1,200-2,500 per person for a short cruise-plus-Nassau-stop itinerary, or somewhat more for a standalone all-inclusive stay (approximate — the Bahamas skews expensive relative to other Caribbean spots).\n\nMORE TO EXPLORE:\nBlue Lagoon Island for swimming with dolphins/stingrays, the Queen's Staircase and Fort Fincastle in Nassau's old town, an Atlantis Aquaventure day pass, and a reef snorkeling excursion.\n\nTRAVELING SOLO:\nWorth reading closely before booking a Nassau day trip: the Bahamas is State Department Level 2, and the advisory specifically warns of sexual assaults on jet skis and at Nassau's downtown beaches, plus tells travelers to stay alert around the \"Over the Hill\" area south of Shirley Street. CocoCay itself is a separate, Royal Caribbean-controlled private island and doesn't carry that risk — if you do go into Nassau, go with a vetted excursion (like the resortforaday.com day pass you saved) rather than exploring independently."},{"id":"trvcruiseaug2026","place":"Carnival Breeze — Western Caribbean","status":"visited","itinerary":"Sailed round-trip from Galveston, TX on the Carnival Breeze — a 4-day Western Caribbean cruise with a stop in Cozumel. Your first cruise! Add your own recap here whenever you're ready — favorite part, best food, what you'd do differently next time.","dates":"Aug 20–24, 2026","budget":"$352.19 in onboard extras booked ahead (excursion, specialty dining, Wi-Fi, gratuities) — your email confirmations don't show the base cabin fare itself. Before booking, solo pricing for this sailing was quoted at $1,170 (Oceanview) or $1,364 (Balcony) for one guest; the exact category you went with is on the invoice PDF attached to the July 21 booking-confirmation email.","highlights":"Your first cruise — 4-day Western Caribbean round trip from Galveston, TX with a stop in Cozumel, sailed on the Carnival Breeze.","notes":"Booking #BZ1B21 · Carnival Breeze (Carnival Cruise Line) · 4-Day Western Caribbean, round-trip from Galveston, TX — embarking Cruise Terminal 25 (CT25).\nBooked through Pacific Coast Travel (agent Heather Azzarito) using Cruise Certificate #158682 — originally a 2-guest interior-cabin certificate; you asked to sail solo instead. You're enrolled in Carnival Rewards (VIFP Club) as a Blue member, #9025242193.\n\nITINERARY:\nDay 1 · Thu Aug 20 — Depart Galveston, TX, 3:30 PM\nDay 2 · Fri Aug 21 — Fun Day at Sea\nDay 3 · Sat Aug 22 — Cozumel, Mexico, 9:00 AM – 5:00 PM\nDay 4 · Sun Aug 23 — Fun Day at Sea\nDay 5 · Mon Aug 24 — Return to Galveston, TX, 8:00 AM\n\nONBOARD & EXTRAS (booked ahead, $352.19 total):\nPower Snorkel, Beach & Pool Adventure — $92.99 (Cozumel shore excursion)\nThe Chef's Table — $124.00 (specialty dining experience)\nCucina del Capitano — $24.00 (specialty Italian dinner)\nSocial Wi-Fi Plan — $81.60 (connects through the Carnival HUB App once aboard)\nGratuities — $29.60\n\nLOGISTICS:\nRoadwork alert Carnival sent Aug 17: Harborside Drive near CT25 had lane closures for embarkation day — worth remembering if you sail from Galveston again. Drop-offs enter via 22nd Street, exit via 23rd Street.\nBooked and checked in online in advance; boarding pass + luggage tags printed ahead of sailing per Carnival's requirement.\n\nNOT CONFIRMED FROM EMAIL: the exact stateroom category you sailed in, and what you actually did in Cozumel — tell me either one and I'll fill it in here the same way as the Bali trip.","emailFindings":{"checkedAt":"2026-08-30","items":[{"summary":"Found the full booking: Carnival Breeze, Booking #BZ1B21, a 4-day Western Caribbean round-trip from Galveston, TX (Aug 20–24), booked through travel agent Heather Azzarito at Pacific Coast Travel using Cruise Certificate #158682."},{"summary":"Got the day-by-day itinerary from the booking confirmation: Galveston (depart Thu 3:30 PM) → sea day → Cozumel (Sat, 9 AM–5 PM) → sea day → back to Galveston (Mon, 8 AM)."},{"summary":"Found $352.19 in onboard extras booked ahead of the cruise: a Cozumel snorkel/beach excursion, The Chef's Table, Cucina del Capitano specialty dinner, a Wi-Fi plan, and gratuities — folded into the notes above."},{"summary":"The certificate you used was originally priced for 2 guests in an interior cabin; your email shows you asked to sail solo instead and were quoted $1,170 (Oceanview) or $1,364 (Balcony) for one guest on this sailing — the invoice PDF attached to the July 21 confirmation email should show which one you actually booked, since the order-confirmation email only itemized the add-on extras, not the base cabin fare."},{"summary":"You're enrolled in Carnival Rewards (VIFP Club) as a Blue member, #9025242193 — worth using for future Carnival bookings."}]}}],"beautyProducts":[{"id":"bpmtfbxhoe5dagn","name":"Naturium Sensitive Skin Body Wash","category":"Body Care","rating":5,"comment":"","stillUsing":true,"dateAdded":"2026-08-29","finishedDate":null,"brand":""}],"finance":{"income":6500,"savingsGoal":null,"debts":[{"id":"d4uhgrrj2d","name":"Personal Loan","balance":5157.36,"minPayment":187.92,"apr":0},{"id":"dg4h0ahzyw","name":"Toyota Auto Loan","balance":26500.9,"minPayment":510,"apr":0},{"id":"dgkopyc6zb","name":"Car Repair Loan","balance":924,"minPayment":200,"apr":0},{"id":"dcreditcard1","name":"Credit Card","balance":null,"minPayment":null,"apr":null}],"expenses":[{"id":"e6sqozgu01","name":"Groceries","amount":539},{"id":"ezpkogtvyy","name":"Dining & Drinks","amount":300},{"id":"ec615a99bb","name":"Car (gas/maintenance)","amount":77.5},{"id":"ep8irln2dj","name":"Other Transport","amount":65.83},{"id":"e3uc9e6j79","name":"Education","amount":230},{"id":"eh4ev9qwns","name":"Entertainment","amount":128.08},{"id":"e9x41hlhu1","name":"Gym","amount":32.46},{"id":"eccbw4sffk","name":"Healthcare","amount":39.83},{"id":"eri6dx9eny","name":"Insurance","amount":376},{"id":"e1u98twqw7","name":"Other","amount":100},{"id":"erentbilt","name":"Rent (Bilt)","amount":1514.33},{"id":"eutilitiese","name":"Utilities (electric/phone/internet)","amount":206.33},{"id":"esubscripti","name":"Subscriptions (Prime, Apple, Netflix, Mint Mobile)","amount":20.33}],"trips":[{"id":"tbali2026","name":"Bali trip (Girls Night Austin 2026)","cost":3584}],"budgetCheck":{"checkedAt":"2026-08-30","income":6500,"knownOutflow":4327.61,"surplus":2172.39,"onTrack":true,"notes":["Rent, Utilities, and Subscriptions above are now filled in from what you've budgeted for them inside Copilot Money ($1,514.33 / $206.33 / $20.33 per month) — these are your set budgets there, not confirmed real charges, since Copilot can't see the actual transactions yet.","PatientFi's balance and minimum payment still aren't exposed by Copilot — if it carries a real monthly payment, your actual room is smaller than the number above until that's filled in.","Car Repair Loan ($924 balance) has no minimum payment on file either — likely a small additional monthly amount once you add it.","This compares your budget and known bills against your stated income, not your actual spending this cycle — Copilot's Plaid gap means it can't see your checking/debit activity yet, so treat this as a plan check, not a real transaction review."]},"savingsGoalDate":null},"mealPlan":[],"pantry":[{"id":"pmtf4fj8idmx06","name":"eggs","amount":"1"}],"saleWatch":{"checkedAt":"2026-08-29","items":[{"store":"Ulta","product":"Too Faced Born This Way Super Coverage Concealer","deal":"$18 (was $36)","note":"Today's deal in the 21 Days of Beauty event — same brand as your curated bronzer pick."},{"store":"Ulta","product":"Clinique Even Better Makeup Foundation","deal":"50% off, live Sep 13","note":"Same Even Better line as your curated Clinical Serum foundation pick, but a different formula within it — confirm the exact one before buying."},{"store":"Ulta","product":"bareMinerals ORIGINAL Pressed Powder Foundation","deal":"50% off, live Sep 6","note":"Same bareMinerals Original line as your curated loose-mineral pick — this is the pressed-powder version, so double-check before buying."},{"store":"Ulta","product":"bareMinerals — select makeup","deal":"50% off through Sep 3","note":"Broad markdown across the brand — worth browsing for your GEN NUDE Blonzer blush pick."},{"store":"Ulta","product":"Fenty Beauty — select primers & setting spray","deal":"50% off through Sep 3 / Sep 16","note":"Not your Soft'Lit foundation specifically, but Fenty is featured through the event — worth checking back."},{"store":"Ulta","product":"Bobbi Brown — select eyeshadow sticks","deal":"50% off, live Sep 11","note":"Not your Matte Bronzing Powder bronzer specifically, but Bobbi Brown is featured that week — worth a look."}],"note":"Ulta's 21+ Days of Beauty event runs Aug 28–Sep 17, 2026 with rotating daily/weekly 50% off deals — none of today's featured items are the exact products in your Curated Picks, but several are from the same brand lines, so it's worth checking back as the event rotates through Sep 17. Sephora doesn't have a matching sitewide sale live right now (their last Savings Event has ended) — just a small day-to-day \"One-Day Deals\" rotation with no confirmed matches to your picks today. This refreshes automatically once a week."},"biblePointer":1,"books":[{"id":"bkmtfc3kbjaet5b","title":"Kensington Beach: Loss and Survival on the Streets of Philadelphia by Budd Micha","rating":5,"dateAdded":"2026-08-29","author":"","genre":"","monthRead":null}],"bookBingo":{"done":[false,false,false,false,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false,false,false]},"bucketList":[{"id":"bl-cxl","title":"CXL 2.0 eLearning Course","url":"https://www.mindshare.com/elearning-course/comprehensive-cxl-20-elearning-course","targetMonth":null,"weekdays":[],"done":false,"dateAdded":"2026-08-30"}],"calendarEvents":[{"id":"ce-run","title":"Run","date":null,"month":null,"weekdays":[6],"startTime":"08:00","durationMin":120},{"id":"ce-2","title":"Kickball for CHILL People Pt2","date":"2026-07-02","month":null,"weekdays":[],"startTime":"18:30","durationMin":180},{"id":"ce-3","title":"Nails + Pedicure (Destiny Allen)","date":"2026-07-19","month":null,"weekdays":[],"startTime":"10:30","durationMin":270},{"id":"ce-4","title":"Auntie's House: Groove Back","date":"2026-07-19","month":null,"weekdays":[],"startTime":"16:00","durationMin":360},{"id":"ce-5","title":"SWE Latinos Kick Off Meeting","date":"2026-07-21","month":null,"weekdays":[],"startTime":"17:00","durationMin":60},{"id":"ce-6","title":"Ill Manners 10yr Anniversary","date":"2026-07-23","month":null,"weekdays":[],"startTime":"19:00","durationMin":60},{"id":"ce-7","title":"Ryan's bday","date":"2026-07-31","month":null,"weekdays":[],"startTime":null,"durationMin":60},{"id":"ce-8","title":"Perreo Club F2F @ Coconut Club","date":"2026-07-31","month":null,"weekdays":[],"startTime":"21:00","durationMin":120},{"id":"ce-9","title":"SWE Latinos Leadership Meeting","date":"2026-08-13","month":null,"weekdays":[],"startTime":"17:00","durationMin":60},{"id":"ce-10","title":"Nails (Destiny Allen)","date":"2026-08-19","month":null,"weekdays":[],"startTime":"13:00","durationMin":150},{"id":"ce-11","title":"GEICO vehicle appointment","date":"2026-08-25","month":null,"weekdays":[],"startTime":"13:00","durationMin":60},{"id":"ce-12","title":"LinkedIn Workshop (Claudia Román)","date":"2026-09-03","month":null,"weekdays":[],"startTime":"16:30","durationMin":60},{"id":"ce-13","title":"Bali Trip Pre-Trip Call","date":"2026-09-06","month":null,"weekdays":[],"startTime":"13:00","durationMin":90},{"id":"ce-14","title":"Auntie's House: Mi Casa, Su Casa","date":"2026-09-13","month":null,"weekdays":[],"startTime":"16:00","durationMin":300},{"id":"ce-15","title":"juanca bday","date":"2026-11-13","month":null,"weekdays":[],"startTime":null,"durationMin":60},{"id":"ce-16","title":"Flight to Salt Lake City (DL 2618)","date":"2026-09-26","month":null,"weekdays":[],"startTime":"08:00","durationMin":120},{"id":"ce-17","title":"Flight to Seoul (DL 173)","date":"2026-09-26","month":null,"weekdays":[],"startTime":"12:15","durationMin":840},{"id":"ce-18","title":"Flight to Denpasar (DL 7872)","date":"2026-09-27","month":null,"weekdays":[],"startTime":"04:00","durationMin":480},{"id":"ce-19","title":"Flight to Seoul (DL 7873)","date":"2026-10-02","month":null,"weekdays":[],"startTime":"12:00","durationMin":480},{"id":"ce-20","title":"Flight to Atlanta (DL 188)","date":"2026-10-03","month":null,"weekdays":[],"startTime":"02:30","durationMin":840},{"id":"ce-21","title":"Flight to Seoul (DL 7804)","date":"2026-10-03","month":null,"weekdays":[],"startTime":"10:30","durationMin":480},{"id":"ce-22","title":"Flight to Austin (DL 1170)","date":"2026-10-03","month":null,"weekdays":[],"startTime":"18:00","durationMin":120}]}</script>
   <script id="app-script">
   (function () {
     'use strict';
@@ -10334,9 +10357,9 @@ Place this code in the empty space below. */
     if (!state.dailySchedule || typeof state.dailySchedule !== 'object') state.dailySchedule = {};
     if (!Array.isArray(state.scheduleQuickAdds)) {
       state.scheduleQuickAdds = [
-        { id: 'qa-bible', title: '📖 Read Bible', duration: 60 },
-        { id: 'qa-exercise', title: '🏋️ Exercise', duration: 150 },
-        { id: 'qa-french', title: '🇫🇷 Practice French', duration: 60 }
+        { id: 'qa-bible', title: 'Read Bible', duration: 60 },
+        { id: 'qa-exercise', title: 'Exercise', duration: 150 },
+        { id: 'qa-french', title: 'Practice French', duration: 60 }
       ];
     }
     state.scheduleQuickAdds.forEach(function (q) {
@@ -10372,16 +10395,16 @@ Place this code in the empty space below. */
 
     var USER_PROFILE ={ heightIn: 63, age: 25, sex: 'female', startWeight: 195, weeklyLossLowLb: 1, weeklyLossHighLb: 2 };
     var PAGES = [
-      { id: 'today', label: '🏠 Today' },
-      { id: 'calendar', label: '🗓 Calendar' },
-      { id: 'habits', label: '🌸 Habit Tracker' },
-      { id: 'exercise', label: '🏋️ Exercise' },
-      { id: 'nutrition', label: '🥗 Nutrition' },
-      { id: 'finance', label: '💰 Financial' },
-      { id: 'travel', label: '✈️ Travel' },
-      { id: 'beauty', label: '💄 Beauty' },
-      { id: 'books', label: '📚 Books' },
-      { id: 'bucketlist', label: '🪣 Bucket List' }
+      { id: 'today', label: 'Today' },
+      { id: 'calendar', label: 'Calendar' },
+      { id: 'habits', label: 'Habit Tracker' },
+      { id: 'exercise', label: 'Exercise' },
+      { id: 'nutrition', label: 'Nutrition' },
+      { id: 'finance', label: 'Financial' },
+      { id: 'travel', label: 'Travel' },
+      { id: 'beauty', label: 'Beauty' },
+      { id: 'books', label: 'Books' },
+      { id: 'bucketlist', label: 'Bucket List' }
     ];
 
     var DAY_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Monday-first display order; values are JS Date getDay() indices
@@ -10474,7 +10497,7 @@ Place this code in the empty space below. */
             wk.notes.french[i] = BABBEL_CURRICULUM[state.babbelPointer];
             state.babbelPointer++;
           } else {
-            wk.notes.french[i] = 'Course complete 🎉';
+            wk.notes.french[i] = 'Course complete ';
           }
         } else {
           // not crossed off last practice day — repeat the same lesson instead of moving on
@@ -10517,7 +10540,7 @@ Place this code in the empty space below. */
             wk.notes.bible[i] = BIBLE_CURRICULUM[state.biblePointer];
             state.biblePointer++;
           } else {
-            wk.notes.bible[i] = 'Reading plan complete 🎉';
+            wk.notes.bible[i] = 'Reading plan complete ';
           }
         } else {
           // not crossed off yesterday — repeat the same reading instead of moving on
@@ -10667,22 +10690,22 @@ Place this code in the empty space below. */
       saveLocalStorage(state);
       renderAll();
       fbApplyingRemote = false;
-      setSyncStatus('☁ synced');
+      setSyncStatus('synced');
     }
     function reportSyncError(where, err) {
       console.error('[sync] ' + where + ':', err); // kept for anyone debugging via devtools — see setSyncStatus for the user-facing side
-      setSyncStatus('☁ offline (cached only)', true);
+      setSyncStatus('offline (cached only)', true);
     }
     try {
       if (window.firebase && FIREBASE_SYNC_PATH.indexOf('REPLACE') === -1) {
         firebase.initializeApp(FIREBASE_CONFIG);
         fbRef = firebase.database().ref(FIREBASE_SYNC_PATH);
-        setSyncStatus('☁ connecting…');
+        setSyncStatus('connecting…');
         fbRef.once('value').then(function (snap) {
           fbReady = true;
           try {
             applyRemoteState(snap.val());
-            setSyncStatus('☁ synced');
+            setSyncStatus('synced');
           } catch (applyErr) { reportSyncError('applying initial remote state', applyErr); }
         }).catch(function (readErr) { reportSyncError('initial read', readErr); });
         fbRef.on('value', function (snap) {
@@ -10703,7 +10726,7 @@ Place this code in the empty space below. */
     } catch (fbErr) { reportSyncError('init', fbErr); }
     function saveFirebase(s) {
       if (!fbRef) return;
-      fbRef.set(s).then(function () { setSyncStatus('☁ synced'); }).catch(function (writeErr) { reportSyncError('write', writeErr); });
+      fbRef.set(s).then(function () { setSyncStatus('synced'); }).catch(function (writeErr) { reportSyncError('write', writeErr); });
     }
 
     // ---- cross-view: reads your workout partner's fields (state.partnerSessions etc.), which ride
@@ -11067,21 +11090,21 @@ Place this code in the empty space below. */
       var isNewBest = streak > 0 && streak >= best;
       var tier, text;
       if (streak === 0) {
-        tier = 0; text = '💪 Start today — every streak begins with day one.';
+        tier = 0; text = 'Start today — every streak begins with day one.';
       } else if (streak === 1) {
-        tier = 1; text = '🌱 Day 1 — you showed up. That\'s the hardest part.';
+        tier = 1; text = 'Day 1 — you showed up. That\'s the hardest part.';
       } else if (streak < 3) {
-        tier = 1; text = '🌱 <span class="num">' + streak + '</span>-day streak — keep the momentum.';
+        tier = 1; text = '<span class="num">' + streak + '</span>-day streak — keep the momentum.';
       } else if (streak < 7) {
-        tier = 2; text = '🔥 <span class="num">' + streak + '</span>-day streak — you\'re building something real.';
+        tier = 2; text = '<span class="num">' + streak + '</span>-day streak — you\'re building something real.';
       } else if (streak < 14) {
-        tier = 2; text = '🔥🔥 <span class="num">' + streak + '</span> days strong — a full week and counting.';
+        tier = 2; text = '<span class="num">' + streak + '</span> days strong — a full week and counting.';
       } else if (streak < 30) {
-        tier = 3; text = '🔥🔥🔥 <span class="num">' + streak + '</span>-day streak — this is a habit now.';
+        tier = 3; text = '<span class="num">' + streak + '</span>-day streak — this is a habit now.';
       } else if (streak < 60) {
-        tier = 4; text = '👑 <span class="num">' + streak + '</span> days — you\'re unstoppable.';
+        tier = 4; text = '<span class="num">' + streak + '</span> days — you\'re unstoppable.';
       } else {
-        tier = 4; text = '🏆 <span class="num">' + streak + '</span>-day streak — genuinely elite consistency.';
+        tier = 4; text = '<span class="num">' + streak + '</span>-day streak — genuinely elite consistency.';
       }
       if (isNewBest && streak > 1) text += ' New personal best!';
       el.className = 'motivation-banner tier-' + tier;
@@ -11187,7 +11210,7 @@ Place this code in the empty space below. */
           '<span class="session-routine-name">' + escapeHtml(session.routineName) + '</span>' +
           '<input type="date" class="session-date-edit" data-input="session-date" data-session="' + session.id + '" value="' + attr(session.date) + '" aria-label="Change the date this workout is filed under">' +
           '<span class="status-badge ' + (session.finished ? 'finished' : 'progress') + '">' + (session.finished ? 'finished' : 'in progress') + '</span>' +
-          '</div><button type="button" class="delete-session" data-action="delete-session" data-session="' + session.id + '">🗑 remove</button></div>';
+          '</div><button type="button" class="delete-session" data-action="delete-session" data-session="' + session.id + '">remove</button></div>';
       }
       var exList = session.exercises.length
         ? '<div class="ex-list">' + session.exercises.map(function (ex) { return exerciseRowHTML(session, ex); }).join('') + '</div>'
@@ -11249,12 +11272,12 @@ Place this code in the empty space below. */
       return { applicable: totalApplicable, done: totalDone };
     }
     function goalsCaption(pct, isFull) {
-      if (isFull) return "Perfect week — every goal hit. You crushed it! 🎉";
-      if (pct === 0) return "Fresh start — let's go 🌸";
+      if (isFull) return "Perfect week — every goal hit. You crushed it! ";
+      if (pct === 0) return "Fresh start — let's go ";
       if (pct < 25) return "Building momentum...";
-      if (pct < 50) return "Picking up speed — keep going 💪";
-      if (pct < 75) return "Over halfway — you're doing amazing ✨";
-      return "So close — finish strong 💪";
+      if (pct < 50) return "Picking up speed — keep going ";
+      if (pct < 75) return "Over halfway — you're doing amazing ";
+      return "So close — finish strong ";
     }
     function renderGoalsScore(wk, isLoadingWeek) {
       var res = computeGoalsScore(wk);
@@ -11267,13 +11290,13 @@ Place this code in the empty space below. */
       document.getElementById('goals-score-caption').textContent = isLoadingWeek ? 'Loading your data…' : goalsCaption(pct, isFull);
     }
     var TAGLINES = [
-      "You're doing amazing, keep glowing ✨",
-      'Progress over perfection 🌷',
-      'Every check mark is a little win 💪',
-      'Small steps, big glow-up 🌸',
-      "You've got this, gorgeous 💕",
-      'Consistency is your superpower ⚡',
-      "Be proud of how far you've come 🤍"
+      "You're doing amazing, keep glowing ",
+      'Progress over perfection ',
+      'Every check mark is a little win ',
+      'Small steps, big glow-up ',
+      "You've got this, gorgeous ",
+      'Consistency is your superpower ',
+      "Be proud of how far you've come "
     ];
     function dayOfYear(d) { return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000); }
     // Builds the inner control (checkbox/bottles/note/number input) for one goal on one day —
@@ -11307,7 +11330,7 @@ Place this code in the empty space below. */
             // today's reading is crossed off — show the next reading she's due, not the one she just finished
             var curWk = getGoalWeek(currentWeekStart());
             if (curWk && curWk.notes && curWk.notes.bible === noteArr) {
-              noteVal = state.biblePointer < BIBLE_CURRICULUM.length ? 'Next: ' + BIBLE_CURRICULUM[state.biblePointer] : 'Reading plan complete 🎉';
+              noteVal = state.biblePointer < BIBLE_CURRICULUM.length ? 'Next: ' + BIBLE_CURRICULUM[state.biblePointer] : 'Reading plan complete ';
             }
           }
           var noteEl = g.noteReadOnly
@@ -11455,7 +11478,7 @@ Place this code in the empty space below. */
           '<div class="habit-days">' + days + (g.hasNote ? '<span class="goals-footnote" style="margin:0 0 0 6px;">days follow the plan</span>' : '') + '</div>' +
           '<div class="trip-currency" style="margin-top:6px;">' +
           (targetField ? '<span>Goal</span><input type="number" min="1" class="trip-amt" data-input="habit-field" data-field="' + targetField[0] + '" data-hid="' + g.id + '" value="' + attr(targetField[1]) + '"><span>' + targetField[2] + '</span>' : '') +
-          '<span>⏰ Remind me at</span><input type="time" class="trip-amt" style="width:110px;" data-input="habit-field" data-field="remind" data-hid="' + g.id + '" value="' + attr(g.remind || '') + '"></div></div>';
+          '<span>Remind me at</span><input type="time" class="trip-amt" style="width:110px;" data-input="habit-field" data-field="remind" data-hid="' + g.id + '" value="' + attr(g.remind || '') + '"></div></div>';
       }).join('');
       el.innerHTML = rows +
         hubAddForm('habit', '<input type="text" name="title" placeholder="New habit (e.g. Stretch, Meditate)" maxlength="40"><select name="type"><option value="daily">Every day</option><option value="weekly">Times per week</option></select><input type="number" name="target" min="1" max="7" placeholder="x/wk" class="trip-amt" style="width:70px;">', '+ Add habit') +
@@ -11477,7 +11500,7 @@ Place this code in the empty space below. */
         var arr = wk && wk.days[g.id];
         if (arr && goalValueDone(g, arr[idx])) { sent.push(g.id); fired = true; return; }
         sent.push(g.id); fired = true;
-        showToast('⏰ ' + g.label);
+        showToast('' + g.label);
         try { if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification('Diary reminder', { body: g.label }); } catch (e) {}
       });
       if (fired) { try { localStorage.setItem(remindedKey(), JSON.stringify(sent)); } catch (e) {} }
@@ -11538,7 +11561,7 @@ Place this code in the empty space below. */
         var exCount = sessions.reduce(function (n, s) { return n + s.exercises.filter(hasAnyProgress).length; }, 0);
         return '<details class="day-group"' + (idx === 0 ? ' open' : '') + '>' +
           '<summary><span class="day-heading"><span class="chev">▸</span>' + formatHeading(date) + '</span>' +
-          '<span class="day-summary num">' + sessions.length + (sessions.length === 1 ? ' workout' : ' workouts') + ' · ' + exCount + ' exercises</span><button type="button" class="delete-session day-delete" data-action="delete-day" data-date="' + date + '" aria-label="Delete this day">🗑</button></summary>' +
+          '<span class="day-summary num">' + sessions.length + (sessions.length === 1 ? ' workout' : ' workouts') + ' · ' + exCount + ' exercises</span><button type="button" class="delete-session day-delete" data-action="delete-day" data-date="' + date + '" aria-label="Delete this day"></button></summary>' +
           '<div class="day-sessions">' + sessions.map(function (s) { return sessionBlockHTML(s, 'history'); }).join('') + '</div>' +
           '</details>';
       }).join('');
@@ -11709,11 +11732,11 @@ Place this code in the empty space below. */
         var pct = Math.min(100, Math.round(n / goal * 100));
         return '<div class="chal-row"><span class="chal-label">' + escapeHtml(label) + '</span><div class="progress-bar-track chal-track"><div class="progress-bar-fill" style="width:' + pct + '%"></div></div><span class="num chal-count">' + n + '/' + goal + '</span></div>';
       }
-      var msg = me === them ? (me ? 'Neck and neck this week 🤝' : 'Fresh week — first one to log a workout takes the lead!') : (me > them ? 'You\'re ahead by ' + (me - them) + ' 💪' : 'Your sister is ahead by ' + (them - me) + ' — time to catch up! 🏃‍♀️');
+      var msg = me === them ? (me ? 'Neck and neck this week ' : 'Fresh week — first one to log a workout takes the lead!') : (me > them ? 'You\'re ahead by ' + (me - them) + ' ' : 'Your sister is ahead by ' + (them - me) + ' — time to catch up! ');
       var s1 = challengeStreak(mySessionsList(), goal), s2 = challengeStreak(otherSessionsList(), goal);
       el.innerHTML = bar('You', me) + bar('Your sister', them) +
         '<p class="goals-footnote" style="margin:8px 0 4px;">' + msg + '</p>' +
-        '<p class="goals-footnote" style="margin:0 0 8px;">🔥 Streak of weeks hitting the goal — you: <strong>' + s1 + '</strong> · ' + 'Your sister: <strong>' + s2 + '</strong></p>' +
+        '<p class="goals-footnote" style="margin:0 0 8px;">Streak of weeks hitting the goal — you: <strong>' + s1 + '</strong> · ' + 'Your sister: <strong>' + s2 + '</strong></p>' +
         CHALLENGE_GOAL_EDITOR(goal);
     }
     function CHALLENGE_GOAL_EDITOR(goal) {
@@ -11841,7 +11864,7 @@ Place this code in the empty space below. */
       var me = challengeWeekCount(mySessionsList(), currentWeekStart()), them = challengeWeekCount(otherSessionsList(), currentWeekStart());
       var goal = Math.max(1, Number(state.challenge && state.challenge.goal) || 3);
       wBody += '<p class="goals-footnote" style="margin-top:6px;">Challenge this week: you ' + me + '/' + goal + ' · your sister ' + them + '/' + goal + '</p>';
-      cards.push(todayCardHTML('Workout', '🏋️', wBody, ['exercise', 'exercise', 'today']));
+      cards.push(todayCardHTML('Workout', '', wBody, ['exercise', 'exercise', 'today']));
 
       // habits
       var rows = '', total = 0, doneN = 0;
@@ -11859,7 +11882,7 @@ Place this code in the empty space below. */
         if (g.bottles) extra = '<span class="today-habit-note">' + (Number(v) || 0) + ' of ' + g.bottles + '</span>';
         rows += '<button type="button" class="today-habit' + (done ? ' is-done' : '') + '" data-action="today-habit" data-goal="' + g.id + '"><span class="today-check">' + (done ? '✓' : '') + '</span><span class="today-habit-label">' + label + extra + '</span></button>';
       });
-      cards.push(todayCardHTML('Habits today', '🌸', '<p class="goals-footnote" style="margin:0 0 8px;"><strong>' + doneN + '</strong> of ' + total + ' done · weekly score ' + (function () { var s = computeGoalsScore(wk); return s.applicable ? Math.round(s.done / s.applicable * 100) : 0; })() + '%</p><div class="today-habits">' + (rows || '<p class="goals-footnote">No habits scheduled today.</p>') + '</div>', ['habits', 'habits', 'thisweek']));
+      cards.push(todayCardHTML('Habits today', '', '<p class="goals-footnote" style="margin:0 0 8px;"><strong>' + doneN + '</strong> of ' + total + ' done · weekly score ' + (function () { var s = computeGoalsScore(wk); return s.applicable ? Math.round(s.done / s.applicable * 100) : 0; })() + '%</p><div class="today-habits">' + (rows || '<p class="goals-footnote">No habits scheduled today.</p>') + '</div>', ['habits', 'habits', 'thisweek']));
 
       // nutrition: today's calorie target (from your goal + exercise), what you've logged, and your planned meals as one-tap logs
       var ng = computeNutritionGoal();
@@ -11880,7 +11903,7 @@ Place this code in the empty space below. */
       nBody += extras.map(function (x) {
         return '<div class="today-rem">' + escapeHtml(x.name) + ' · ' + fmtNum(x.kcal) + ' cal <button type="button" class="trip-del" data-action="food-del" data-item="' + x.id + '" aria-label="Remove">×</button></div>';
       }).join('') + hubAddForm('food', '<input type="text" name="title" placeholder="Something else you ate" maxlength="60"><input type="number" name="kcal" min="0" placeholder="cal" class="trip-amt" style="width:80px;">', '+ Log');
-      cards.push(todayCardHTML('Nutrition', '🥗', nBody, ['nutrition']));
+      cards.push(todayCardHTML('Nutrition', '', nBody, ['nutrition']));
 
       // reminders still to go
       var hhmm = pad(now.getHours()) + ':' + pad(now.getMinutes());
@@ -11889,7 +11912,7 @@ Place this code in the empty space below. */
         var arr = wk.days[g.id]; return !(arr && goalValueDone(g, arr[idx]));
       }).sort(function (a, b) { return a.remind < b.remind ? -1 : 1; });
       if (rem.length) {
-        cards.push(todayCardHTML('Reminders', '⏰', rem.map(function (g) {
+        cards.push(todayCardHTML('Reminders', '', rem.map(function (g) {
           var hm = g.remind.split(':'), h12 = (Number(hm[0]) % 12) || 12;
           return '<div class="today-rem' + (g.remind <= hhmm ? ' is-due' : '') + '"><span class="num">' + h12 + ':' + hm[1] + ' ' + (Number(hm[0]) < 12 ? 'AM' : 'PM') + '</span> ' + escapeHtml(g.label) + '</div>';
         }).join(''), ['habits', 'habits', 'edit']));
@@ -11898,20 +11921,20 @@ Place this code in the empty space below. */
       // next trip
       var trip = nextTripInfo();
       if (trip) {
-        var pill = tripCountdownPill(trip).replace(/<[^>]+>/g, '').replace('⏳ ', '');
+        var pill = tripCountdownPill(trip).replace(/<[^>]+>/g, '');
         var goalObj = trip.savingsGoalId ? state.finance.savingsGoals.find(function (g) { return g.id === trip.savingsGoalId; }) : null;
         var tBody = '<p class="today-big">' + escapeHtml(trip.place) + '</p><p class="goals-footnote">' + escapeHtml(pill) + ' · ' + escapeHtml(formatHeading(trip.startDate)) + '</p>' +
           '<p class="goals-footnote">' + tripBudgetSummaryHTML(trip) + '</p>';
         if (goalObj && goalObj.target) tBody += '<div class="travel-savings-track"><div class="travel-savings-fill" style="width:' + Math.max(0, Math.min(100, Math.round((goalObj.saved || 0) / goalObj.target * 100))) + '%;"></div></div><p class="goals-footnote">Saved $' + fmtNum(goalObj.saved || 0) + ' of $' + fmtNum(goalObj.target) + '</p>';
         var tpl = trip.packingList.length ? '<p class="goals-footnote">Packed ' + trip.packingList.filter(function (x) { return x.done; }).length + '/' + trip.packingList.length + (trip.bookingItems.length ? ' · booked ' + trip.bookingItems.filter(function (x) { return x.done; }).length + '/' + trip.bookingItems.length : '') + '</p>' : '';
-        cards.push(todayCardHTML('Next trip', '✈️', tBody + tpl, ['travel', 'travel', 'planned']));
+        cards.push(todayCardHTML('Next trip', '', tBody + tpl, ['travel', 'travel', 'planned']));
       }
 
       // coming up: events, trip starts and bucket-list items in the next week
       var coming = upcomingItems(7, 5);
       var todaysItems = calItemsFor(todayISO()).filter(function (it) { return it.type === 'events' || it.type === 'trips'; });
       if (coming.length || todaysItems.length) {
-        cards.push(todayCardHTML('Coming up', '🗓', todaysItems.map(function (it) {
+        cards.push(todayCardHTML('Coming up', '', todaysItems.map(function (it) {
           return '<div class="today-rem is-due"><span class="num">Today' + (it.time ? ' ' + escapeHtml(calTimeLabel(it.time)) : '') + '</span> ' + it.icon + ' ' + escapeHtml(it.label) + '</div>';
         }).join('') + coming.map(function (c) {
           var dd = parseLocalISO(c.date), diff = daysBetween(todayISO(), c.date);
@@ -11926,7 +11949,7 @@ Place this code in the empty space below. */
         ? '<p class="today-big">' + escapeHtml(cur.title) + '</p><div class="progress-bar-track"><div class="progress-bar-fill" style="width:' + readingPct(cur) + '%"></div></div><p class="goals-footnote">' + readingPct(cur) + '% read</p>'
         : '<p class="goals-footnote">Nothing in progress right now.</p>';
       rBody += '<p class="goals-footnote">' + readingGoalText(readingGoalDone(), Number(state.readingGoal.target) || 0) + ' this year</p>';
-      cards.push(todayCardHTML('Reading', '📚', rBody, ['books']));
+      cards.push(todayCardHTML('Reading', '', rBody, ['books']));
 
       el.innerHTML = '<div class="today-hero"><h2>' + greet + '</h2><p>' + now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) + '</p></div><div class="today-grid">' + cards.join('') + '</div>';
     }
@@ -11937,10 +11960,10 @@ Place this code in the empty space below. */
       var root = document.documentElement;
       if (t === 'dark' || t === 'light') root.setAttribute('data-theme', t); else root.removeAttribute('data-theme');
       var btn = document.getElementById('theme-toggle');
-      if (btn) btn.textContent = t === 'dark' ? '☾ Dark' : (t === 'light' ? '☀ Light' : '◐ Auto');
+      if (btn) btn.textContent = t === 'dark' ? 'Dark' : (t === 'light' ? 'Light' : '◐ Auto');
       var meta = document.querySelector('meta[name="theme-color"]');
       var dark = t === 'dark' || (t === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      if (meta) meta.setAttribute('content', dark ? '#1a1216' : '#7a2333');
+      if (meta) meta.setAttribute('content', dark ? '#1d1917' : '#ddd5ce');
     }
     function cycleTheme() {
       var order = ['auto', 'light', 'dark'], cur = 'auto';
@@ -11962,26 +11985,26 @@ Place this code in the empty space below. */
       var weekday = parseLocalISO(dateIso).getDay(), monthKey = dateIso.slice(0, 7), today = todayISO();
       state.calendarEvents.forEach(function (c) {
         if (c.date === dateIso || (!c.date && c.weekdays.indexOf(weekday) !== -1 && (!c.month || c.month === monthKey))) {
-          items.push({ type: 'events', icon: '📅', label: c.title, time: c.startTime || '', id: c.id, removable: !!c.date, repeats: !c.date, sort: c.startTime || '99:99' });
+          items.push({ type: 'events', icon: '', label: c.title, time: c.startTime || '', id: c.id, removable: !!c.date, repeats: !c.date, sort: c.startTime || '99:99' });
         }
       });
       state.bucketList.forEach(function (b) {
-        if (b.weekdays.indexOf(weekday) !== -1 && (!b.targetMonth || b.targetMonth === monthKey)) items.push({ type: 'events', icon: '🪣', label: b.title + (b.done ? ' ✓' : ''), time: '', sort: '98:00' });
+        if (b.weekdays.indexOf(weekday) !== -1 && (!b.targetMonth || b.targetMonth === monthKey)) items.push({ type: 'events', icon: '', label: b.title + (b.done ? ' ✓' : ''), time: '', sort: '98:00' });
       });
       state.travel.forEach(function (t) {
         if (!t.startDate || (t.status !== 'planned' && t.status !== 'visited')) return;
         var end = t.endDate || t.startDate;
         if (dateIso >= t.startDate && dateIso <= end) {
           var dayN = daysBetween(t.startDate, dateIso) + 1, total = daysBetween(t.startDate, end) + 1;
-          items.push({ type: 'trips', icon: '✈️', label: t.place + (total > 1 ? ' · day ' + dayN + ' of ' + total : ''), time: '', sort: '00:00', status: t.status });
+          items.push({ type: 'trips', icon: '', label: t.place + (total > 1 ? ' · day ' + dayN + ' of ' + total : ''), time: '', sort: '00:00', status: t.status });
         }
       });
-      calSessionsOn(state.sessions, dateIso).forEach(function (s) { items.push({ type: 'workouts', icon: '🏋️', label: s.routineName, time: '', sort: '50:00', done: true }); });
+      calSessionsOn(state.sessions, dateIso).forEach(function (s) { items.push({ type: 'workouts', icon: '', label: s.routineName, time: '', sort: '50:00', done: true }); });
       if (dateIso >= today && !calSessionsOn(state.sessions, dateIso).length) {
         var rt = getRoutine(state.schedule[weekday]);
-        if (rt) items.push({ type: 'workouts', icon: '🏋️', label: rt.name + ' (scheduled)', time: '', sort: '50:00', planned: true });
+        if (rt) items.push({ type: 'workouts', icon: '', label: rt.name + ' (scheduled)', time: '', sort: '50:00', planned: true });
       }
-      calSessionsOn(state.partnerSessions, dateIso).forEach(function (s) { items.push({ type: 'sister', icon: '👯', label: 'Your sister: ' + s.routineName, time: '', sort: '51:00', done: true }); });
+      calSessionsOn(state.partnerSessions, dateIso).forEach(function (s) { items.push({ type: 'sister', icon: '', label: 'Your sister: ' + s.routineName, time: '', sort: '51:00', done: true }); });
       return items.sort(function (a, b) { return a.sort < b.sort ? -1 : (a.sort > b.sort ? 1 : 0); });
     }
     function calTimeLabel(hhmm) {
@@ -12084,7 +12107,7 @@ Place this code in the empty space below. */
       }
       var addPanel = '<section class="panel" id="cal-add-panel"><h3 class="cal-agenda-title">Add to ' + escapeHtml(selDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })) + '</h3>' +
         hubAddForm('calevent', '<input type="text" name="title" placeholder="Add an event" maxlength="60"><input type="time" name="time" class="trip-amt" style="width:120px;">', '+ Add') + '</section>';
-      el.innerHTML = '<section class="panel"><div class="panel-head-row"><h2 style="font-size:16px;">🗓 ' + escapeHtml(title) + '</h2>' + nav + '</div>' +
+      el.innerHTML = '<section class="panel"><div class="panel-head-row"><h2 style="font-size:16px;">' + escapeHtml(title) + '</h2>' + nav + '</div>' +
         viewBar + filterBar + body + '</section>' + addPanel;
     }
     function upcomingItems(days, limit) {
@@ -12259,11 +12282,11 @@ Place this code in the empty space below. */
       el.innerHTML = Object.keys(byCat).sort().map(function (cat) {
         return byCat[cat].map(function (g) {
           var saleInfo = grocerySaleInfoFor(g.name);
-          var saleBadge = saleInfo ? '<span class="grocery-store-badge" title="' + attr((saleInfo.note || '') + (saleInfo.organic ? ' · ' + saleInfo.organic : '')) + '">🏷️ ' + escapeHtml(saleInfo.cheaperStore || '') + '</span>' : '';
+          var saleBadge = saleInfo ? '<span class="grocery-store-badge" title="' + attr((saleInfo.note || '') + (saleInfo.organic ? ' · ' + saleInfo.organic : '')) + '">' + escapeHtml(saleInfo.cheaperStore || '') + '</span>' : '';
           return '<div class="grocery-row' + (g.checked ? ' is-checked' : '') + '">' +
             '<button type="button" class="grocery-check" data-action="toggle-grocery" data-id="' + g.id + '">' + (g.checked ? '✓' : '') + '</button>' +
             '<span class="grocery-name">' + escapeHtml(g.name) + '</span>' + saleBadge +
-            (g.inCart ? '<span class="grocery-cart-badge" title="' + (g.cartAddedAt ? 'Added to your Amazon cart ' + formatHeading(g.cartAddedAt) : 'Added to your Amazon cart') + '">🛒 in cart</span>' : '') +
+            (g.inCart ? '<span class="grocery-cart-badge" title="' + (g.cartAddedAt ? 'Added to your Amazon cart ' + formatHeading(g.cartAddedAt) : 'Added to your Amazon cart') + '">in cart</span>' : '') +
             '<span class="grocery-cat">' + escapeHtml(g.category) + '</span>' +
             '<button type="button" class="grocery-remove" data-action="remove-grocery" data-id="' + g.id + '" aria-label="Remove">×</button></div>';
         }).join('');
@@ -12525,7 +12548,7 @@ Place this code in the empty space below. */
           var saved = goal.saved || 0;
           var gp = Math.max(0, Math.min(100, Math.round(saved / goal.target * 100)));
           bar = '<div class="travel-savings-track"><div class="travel-savings-fill" style="width:' + gp + '%;"></div></div>';
-          lines.push('🐷 ' + escapeHtml(goal.name || 'Savings goal') + ': $' + fmtNum(saved) + ' of $' + fmtNum(goal.target) + ' (' + gp + '%)');
+          lines.push('' + escapeHtml(goal.name || 'Savings goal') + ': $' + fmtNum(saved) + ' of $' + fmtNum(goal.target) + ' (' + gp + '%)');
           var due = goal.deadline || t.startDate;
           var m = due ? monthsUntil(due) : null;
           if (m !== null && goal.target > saved) { var per = Math.ceil((goal.target - saved) / m); totalMonthly += per; lines.push('Save about <strong>$' + fmtNum(per) + '/month</strong> for ' + m + ' month' + (m === 1 ? '' : 's') + ' to be ready.'); }
@@ -12886,7 +12909,7 @@ Place this code in the empty space below. */
       return slots;
     }
     // Hour-by-hour, editable itinerary — only ever shown for a "planned" trip, and only once it has
-    // a start/end date set (via ✎ Edit details above), so this never appears for a wishlist idea
+    // a start/end date set (via Edit details above), so this never appears for a wishlist idea
     // that has no real dates yet.
     function travelItineraryHTML(t) {
       var days = tripDayList(t);
@@ -12905,7 +12928,7 @@ Place this code in the empty space below. */
           '<input type="text" class="schedule-input" data-input="travel-itinerary-hour" data-id="' + t.id + '" data-date="' + selDay + '" data-hour="' + slot + '" value="' + attr(val) + '" placeholder="—" maxlength="80"></div>';
       }).join('');
       return '<details class="travel-itinerary" open>' +
-        '<summary>📅 Day-by-day itinerary</summary>' +
+        '<summary>Day-by-day itinerary</summary>' +
         '<div class="travel-day-tabs">' + dayTabs + '</div>' +
         summaryHTML +
         '<div class="travel-itinerary-hours">' + rows + '</div>' +
@@ -12926,7 +12949,7 @@ Place this code in the empty space below. */
         if (toEnd !== null && toEnd >= 0) txt = 'Trip in progress';
         else return '';
       }
-      return '<span class="travel-meta-pill travel-countdown">⏳ ' + txt + '</span>';
+      return '<span class="travel-meta-pill travel-countdown">' + txt + '</span>';
     }
     function tripBudgetSummaryHTML(t) {
       var est = parseMoney(t.budget);
@@ -12988,13 +13011,13 @@ Place this code in the empty space below. */
       });
       var flights = t.flights.map(function (it) {
         return '<div class="trip-flight">' +
-          '<div class="trip-flight-head"><span>' + (it.kind === 'stay' ? '🏨' : '✈️') + '</span>' +
+          '<div class="trip-flight-head"><span>' + (it.kind === 'stay' ? '' : '') + '</span>' +
           '<input type="text" class="trip-item-text" data-input="trip-item-field" data-field="text" data-id="' + t.id + '" data-list="flights" data-item="' + it.id + '" value="' + attr(it.text) + '" maxlength="80">' +
           '<button type="button" class="trip-del" data-action="trip-item-del" data-id="' + t.id + '" data-list="flights" data-item="' + it.id + '" aria-label="Delete">×</button></div>' +
           '<textarea rows="2" class="travel-itinerary-summary" placeholder="Confirmation #, times, address, check-in…" data-input="trip-item-field" data-field="details" data-id="' + t.id + '" data-list="flights" data-item="' + it.id + '">' + escapeHtml(it.details || '') + '</textarea></div>';
       }).join('');
       var flightForm = tripAddForm(t, 'flights', 'Add a flight or stay (e.g. AUS → KIN, Sat 8:00 AM)',
-        '<select name="kind"><option value="flight">✈️ Flight</option><option value="stay">🏨 Stay</option></select>');
+        '<select name="kind"><option value="flight">Flight</option><option value="stay">Stay</option></select>');
       var spendRows = t.spending.map(function (it) {
         return '<div class="trip-check-row">' +
           '<input type="text" class="trip-item-text" data-input="trip-item-field" data-field="text" data-id="' + t.id + '" data-list="spending" data-item="' + it.id + '" value="' + attr(it.text) + '" maxlength="80">' +
@@ -13010,10 +13033,10 @@ Place this code in the empty space below. */
         '<span>1 USD =</span><input type="number" min="0" step="any" inputmode="decimal" placeholder="rate" data-input="trip-currency-rate" data-id="' + t.id + '" value="' + attr(cur.rate == null ? '' : cur.rate) + '" class="trip-amt"></div>' +
         '<div class="trip-currency"><span>Convert</span><input type="number" min="0" step="any" inputmode="decimal" placeholder="amount in local" data-input="trip-convert" data-id="' + t.id + '" class="trip-amt" style="width:120px;"><span class="trip-convert-out"></span></div>';
       return '<div class="trip-toolkit">' +
-        tripSection(t, 'booking', '✅ Booking checklist', t.bookingItems.length ? bookDone + '/' + t.bookingItems.length : '', booking) +
-        tripSection(t, 'packing', '🧳 Packing list', t.packingList.length ? packDone + '/' + t.packingList.length : '', packing) +
-        tripSection(t, 'flights', '✈️ Flights & stay', t.flights.length ? String(t.flights.length) : '', flights + flightForm) +
-        tripSection(t, 'budget', '💵 Budget & currency', '', budget) +
+        tripSection(t, 'booking', 'Booking checklist', t.bookingItems.length ? bookDone + '/' + t.bookingItems.length : '', booking) +
+        tripSection(t, 'packing', 'Packing list', t.packingList.length ? packDone + '/' + t.packingList.length : '', packing) +
+        tripSection(t, 'flights', 'Flights & stay', t.flights.length ? String(t.flights.length) : '', flights + flightForm) +
+        tripSection(t, 'budget', 'Budget & currency', '', budget) +
         '</div>';
     }
     var beautySearchQuery = ''; // ephemeral UI state — local filter text for curated picks; not persisted
@@ -13029,17 +13052,17 @@ Place this code in the empty space below. */
         : '';
       var metaPills = [];
       if (colId === 'planned') { var cdPill = tripCountdownPill(t); if (cdPill) metaPills.push(cdPill); }
-      if (t.dates) metaPills.push('<span class="travel-meta-pill">📅 ' + escapeHtml(t.dates) + '</span>');
-      if (t.budget) metaPills.push('<span class="travel-meta-pill">💵 ' + escapeHtml(t.budget) + '</span>');
+      if (t.dates) metaPills.push('<span class="travel-meta-pill">' + escapeHtml(t.dates) + '</span>');
+      if (t.budget) metaPills.push('<span class="travel-meta-pill">' + escapeHtml(t.budget) + '</span>');
       var metaHTML = metaPills.length ? '<div class="travel-card-meta">' + metaPills.join('') + '</div>' : '';
-      var highlightsHTML = t.highlights ? '<div class="travel-card-highlights">✨ ' + escapeHtml(t.highlights) + '</div>' : '';
+      var highlightsHTML = t.highlights ? '<div class="travel-card-highlights">' + escapeHtml(t.highlights) + '</div>' : '';
       var linkedGoal = t.savingsGoalId ? state.finance.savingsGoals.find(function (g) { return g.id === t.savingsGoalId; }) : null;
       var savingsHTML = '';
       if (linkedGoal && linkedGoal.target) {
         var savedAmt = linkedGoal.saved || 0;
         var pct = Math.max(0, Math.min(100, Math.round((savedAmt / linkedGoal.target) * 100)));
         savingsHTML = '<div class="travel-savings">' +
-          '<div class="travel-savings-row"><span>🐷 ' + escapeHtml(linkedGoal.name || 'Savings goal') + '</span><span class="num">$' + fmtNum(savedAmt) + ' / $' + fmtNum(linkedGoal.target) + '</span></div>' +
+          '<div class="travel-savings-row"><span>' + escapeHtml(linkedGoal.name || 'Savings goal') + '</span><span class="num">$' + fmtNum(savedAmt) + ' / $' + fmtNum(linkedGoal.target) + '</span></div>' +
           '<div class="travel-savings-track"><div class="travel-savings-fill" style="width:' + pct + '%;"></div></div>' +
           '</div>';
       }
@@ -13067,7 +13090,7 @@ Place this code in the empty space below. */
       var mainBlock = '<div class="travel-card-place">' + escapeHtml(t.place) + '</div>' + metaHTML + highlightsHTML + savingsHTML;
       var ef = t.emailFindings;
       var emailBlock = (ef && ef.items && ef.items.length)
-        ? '<div class="travel-email-findings"><p class="travel-email-head">📧 From your email' + (ef.checkedAt ? ' — checked ' + formatHeading(ef.checkedAt) : '') + '</p>' +
+        ? '<div class="travel-email-findings"><p class="travel-email-head">From your email' + (ef.checkedAt ? ' — checked ' + formatHeading(ef.checkedAt) : '') + '</p>' +
           ef.items.map(function (it) { return '<p class="travel-email-item">' + escapeHtml(it.summary || '') + '</p>'; }).join('') +
           '</div>'
         : '';
@@ -13144,7 +13167,7 @@ Place this code in the empty space below. */
       if (p.paoMonths) {
         var exp = parseLocalISO(p.openedDate); exp.setMonth(exp.getMonth() + Number(p.paoMonths));
         var left = daysBetween(todayISO(), isoFromDate(exp));
-        txt += left < 0 ? ' · ⚠️ past its use-by (' + (-left) + ' days ago)' : (left <= 30 ? ' · ⚠️ use by ' + exp.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : ' · use by ' + exp.toLocaleDateString(undefined, { month: 'short', year: 'numeric' }));
+        txt += left < 0 ? ' · past its use-by (' + (-left) + ' days ago)' : (left <= 30 ? ' · use by ' + exp.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : ' · use by ' + exp.toLocaleDateString(undefined, { month: 'short', year: 'numeric' }));
       }
       return txt;
     }
@@ -13338,7 +13361,7 @@ Place this code in the empty space below. */
       return state.books.filter(function (b) { var mk = bookShelfMonth(b); return mk && mk.slice(0, 4) === yr; }).length;
     }
     function readingGoalText(done, tgt) {
-      return '<strong>' + done + '</strong> of ' + (tgt || '?') + ' books' + (tgt && done >= tgt ? ' — goal reached! 🎉' : (tgt ? ' · ' + (tgt - done) + ' to go' : ''));
+      return '<strong>' + done + '</strong> of ' + (tgt || '?') + ' books' + (tgt && done >= tgt ? ' — goal reached! ' : (tgt ? ' · ' + (tgt - done) + ' to go' : ''));
     }
     function renderReadingGoalProgress() {
       var tgt = Number(state.readingGoal.target) || 0, done = readingGoalDone();
@@ -13361,10 +13384,10 @@ Place this code in the empty space below. */
       var notes = state.bookNotes.filter(function (n) { return n.book === b.title; });
       return '<div class="shelf-label">Quotes &amp; notes</div>' +
         notes.slice().reverse().map(function (n) {
-          return '<div class="shelf-note"><span class="shelf-note-kind">' + (n.kind === 'note' ? '📝' : '💬') + '</span>' +
+          return '<div class="shelf-note"><span class="shelf-note-kind">' + (n.kind === 'note' ? '' : '') + '</span>' +
             '<textarea rows="2" data-input="hub-field" data-list="bookNotes" data-item="' + n.id + '" data-field="text">' + escapeHtml(n.text || '') + '</textarea>' + hubDelBtn('bookNotes', n.id) + '</div>';
         }).join('') +
-        hubAddForm('note', '<input type="hidden" name="book" value="' + attr(b.title) + '"><select name="kind"><option value="quote">💬 Quote</option><option value="note">📝 Note</option></select><input type="text" name="text" placeholder="Add a quote or note…" maxlength="600">', 'Save');
+        hubAddForm('note', '<input type="hidden" name="book" value="' + attr(b.title) + '"><select name="kind"><option value="quote">Quote</option><option value="note">Note</option></select><input type="text" name="text" placeholder="Add a quote or note…" maxlength="600">', 'Save');
     }
     function shelfCardHTML(status, listName, b, i) {
       var key = 'shelf|' + b.id;
@@ -13376,7 +13399,7 @@ Place this code in the empty space below. */
           '<div class="trip-currency" style="margin-top:6px;"><span>Page</span><input type="number" min="0" class="trip-amt" data-input="hub-field" data-list="currentlyReading" data-item="' + b.id + '" data-field="pagesRead" value="' + attr(b.pagesRead || 0) + '"><span>of</span><input type="number" min="0" class="trip-amt" data-input="hub-field" data-list="currentlyReading" data-item="' + b.id + '" data-field="totalPages" value="' + attr(b.totalPages || '') + '">' +
           '<button type="button" class="hub-btn" data-action="hub-finish" data-item="' + b.id + '">Finished ✓</button></div>';
       } else if (status === 'toread') {
-        side = '<span class="shelf-pct">🔖</span>';
+        side = '<span class="shelf-pct"></span>';
         body = '<button type="button" class="hub-btn" style="margin-left:0;" data-action="hub-start" data-item="' + b.id + '">Start reading</button>';
       } else {
         var rating = Number(b.rating) || 0, stars = '', mini = '';
@@ -13398,7 +13421,7 @@ Place this code in the empty space below. */
       return '<details class="shelf-card trip-sec" data-sec="' + attr(key) + '"' + (travelSecOpen[key] ? ' open' : '') + ' data-hub-row="' + b.id + '"><summary>' + shelfThumb(b, i) +
         '<span class="shelf-main"><span class="shelf-title">' + escapeHtml(b.title) + '</span><span class="shelf-by">' + (b.author ? 'by ' + escapeHtml(b.author) : '&nbsp;') + '</span>' + shelfSeriesBadge(b) + '</span>' + side + '</summary>' +
         '<div class="shelf-body">' + body + series + shelfNotesHTML(b) +
-        '<div class="trip-currency"><span>Move to</span>' + [['reading', '📖 Reading'], ['toread', '🔖 To read'], ['finished', '✅ Finished']].filter(function (m) { return m[0] !== status; }).map(function (m) {
+        '<div class="trip-currency"><span>Move to</span>' + [['reading', 'Reading'], ['toread', 'To read'], ['finished', 'Finished']].filter(function (m) { return m[0] !== status; }).map(function (m) {
           return '<button type="button" class="hub-btn" style="margin-left:0;" data-action="shelf-move" data-from="' + listName + '" data-item="' + b.id + '" data-to="' + m[0] + '">' + m[1] + '</button>';
         }).join('') + '</div><div class="shelf-remove">' + remove + '</div></div></details>';
     }
@@ -13411,7 +13434,7 @@ Place this code in the empty space below. */
       all.forEach(function (x) { if (x.b.seriesName) { var k = x.b.seriesName.trim().toLowerCase(); (groups[k] = groups[k] || { name: x.b.seriesName.trim(), items: [] }).items.push(x); } });
       var keys = Object.keys(groups).sort();
       if (!keys.length) return '<p class="goals-footnote">No series yet — open any book and fill in its “Series” name and number to track it here.</p>';
-      var icon = { finished: '✅', reading: '📖', toread: '🔖' };
+      var icon = { finished: '', reading: '', toread: '' };
       return keys.map(function (k) {
         var g = groups[k];
         g.items.sort(function (a, b) { return (parseFloat(a.b.seriesNum) || 999) - (parseFloat(b.b.seriesNum) || 999); });
@@ -13422,7 +13445,7 @@ Place this code in the empty space below. */
         var have = {}; g.items.forEach(function (x) { have[parseFloat(x.b.seriesNum) || 0] = x; });
         var next = null;
         for (var n = 1; n <= total && !next; n++) { if (!have[n] || have[n].st !== 'finished') next = n; }
-        var nextTxt = next ? (have[next] ? 'Next up: #' + next + ' ' + escapeHtml(have[next].b.title) : 'Next up: book #' + next + ' (not on your lists yet)') : 'Series complete! 🎉';
+        var nextTxt = next ? (have[next] ? 'Next up: #' + next + ' ' + escapeHtml(have[next].b.title) : 'Next up: book #' + next + ' (not on your lists yet)') : 'Series complete! ';
         return '<div class="shelf-series-card"><div class="hub-row-head"><span class="beauty-product-name">' + escapeHtml(g.name) + '</span><span class="num shelf-pct">' + readN + ' of ' + total + '</span></div>' +
           '<div class="progress-bar-track"><div class="progress-bar-fill" style="width:' + pct + '%"></div></div>' +
           g.items.map(function (x) { return '<div class="shelf-series-row">' + icon[x.st] + ' ' + (x.b.seriesNum ? '#' + escapeHtml(x.b.seriesNum) + ' ' : '') + escapeHtml(x.b.title) + '</div>'; }).join('') +
@@ -13449,7 +13472,7 @@ Place this code in the empty space below. */
         content = list.length ? list.map(function (b, i) { return shelfCardHTML(shelfTab, listName, b, i); }).join('') :
           '<p class="goals-footnote">' + (shelfTab === 'reading' ? 'Nothing in progress — start one from your To-read tab or add a book below.' : (shelfTab === 'toread' ? 'Your to-read list is empty.' : 'No books finished yet.')) + '</p>';
       }
-      el.innerHTML = '<section class="panel shelf-panel"><div class="shelf-goal"><h2 style="font-size:16px;margin:0;">📚 My Bookshelf</h2>' +
+      el.innerHTML = '<section class="panel shelf-panel"><div class="shelf-goal"><h2 style="font-size:16px;margin:0;">My Bookshelf</h2>' +
         '<div class="trip-currency" style="margin:0;"><span>' + yr + ' goal</span><input type="number" min="1" step="1" class="trip-amt" style="width:60px;" data-input="reading-goal" value="' + attr(tgt || '') + '"><span>books</span></div></div>' +
         '<div class="progress-bar-track" style="margin:10px 0 4px;"><div class="progress-bar-fill hub-goal-fill" style="width:' + gpct + '%"></div></div>' +
         '<p class="goals-footnote hub-goal-text" style="margin:0 0 12px;">' + readingGoalText(done, tgt) + '</p>' + tabBar + '<div class="shelf-list">' + content + '</div></section>';
@@ -13495,7 +13518,7 @@ Place this code in the empty space below. */
       el.innerHTML = years.map(function (yr) {
         return '<div class="year-badge">' +
           '<span class="year-badge-count num">' + counts[yr] + '</span>' +
-          '<span class="year-badge-label">📚 ' + escapeHtml(yr) + '</span>' +
+          '<span class="year-badge-label">' + escapeHtml(yr) + '</span>' +
           '<span class="year-badge-sub">' + (counts[yr] === 1 ? 'book' : 'books') + '</span>' +
           '</div>';
       }).join('');
@@ -13565,7 +13588,7 @@ Place this code in the empty space below. */
       var lineCount = BOOK_BINGO_LINES.filter(function (line) { return line.every(function (i) { return done[i]; }); }).length;
       if (!statusEl) return;
       if (lineCount > 0) {
-        statusEl.textContent = '🎉 BINGO! ' + lineCount + ' line' + (lineCount === 1 ? '' : 's') + ' complete.';
+        statusEl.textContent = 'BINGO! ' + lineCount + ' line' + (lineCount === 1 ? '' : 's') + ' complete.';
         statusEl.classList.add('has-bingo');
       } else {
         statusEl.textContent = 'Mark squares as you finish matching books — 5 in a row for a BINGO.';
@@ -13966,7 +13989,7 @@ Place this code in the empty space below. */
       if (weekday >= 1 && weekday <= 5) {
         scheduleSlots().forEach(function (slot) {
           var mins = timeToMinutes(slot);
-          if (mins >= 8 * 60 && mins < 17 * 60) auto[slot] = '💼 Work';
+          if (mins >= 8 * 60 && mins < 17 * 60) auto[slot] = 'Work';
         });
       }
       var monthKey = dateIso.slice(0, 7);
@@ -14027,7 +14050,7 @@ Place this code in the empty space below. */
           return '<button type="button" data-action="quick-add-schedule" data-date="' + dateIso + '" data-title="' + attr(q.title) + '" data-duration="' + q.duration + '">+ ' + escapeHtml(q.title) + ' (' + durationHoursLabel(q.duration) + ')</button>';
         }).join('') + floatingCalendarEventsForDate(dateIso).map(function (c) {
           var dur = c.durationMin || 60;
-          return '<button type="button" class="is-calendar" data-action="quick-add-schedule" data-date="' + dateIso + '" data-title="' + attr(c.title) + '" data-duration="' + dur + '">📅 ' + escapeHtml(c.title) + ' (' + durationHoursLabel(dur) + ')</button>';
+          return '<button type="button" class="is-calendar" data-action="quick-add-schedule" data-date="' + dateIso + '" data-title="' + attr(c.title) + '" data-duration="' + dur + '">' + escapeHtml(c.title) + ' (' + durationHoursLabel(dur) + ')</button>';
         }).join('');
         var rows = slots.map(function (slot) {
           var val = scheduleValueAt(dateIso, slot);
@@ -14112,7 +14135,7 @@ Place this code in the empty space below. */
       var noDayCal = state.calendarEvents.filter(function (c) { return !c.date && !c.weekdays.length && (c.month === monthKey || c.month === null); });
 
       function bucketEventChip(b) {
-        return '<div class="month-day-event is-bucket" title="' + attr(b.title) + '"><span>🪣 ' + escapeHtml(b.title) + (b.done ? ' ✓' : '') + '</span>' +
+        return '<div class="month-day-event is-bucket" title="' + attr(b.title) + '"><span>' + escapeHtml(b.title) + (b.done ? ' ✓' : '') + '</span>' +
           '<button type="button" data-action="remove-bucket-item" data-id="' + b.id + '" aria-label="Remove">×</button></div>';
       }
       function calEventChip(c) {
@@ -14137,7 +14160,7 @@ Place this code in the empty space below. */
 
       var noDayHTML = (noDayBucket.length || noDayCal.length)
         ? '<div class="quarter-noday-list">' +
-          noDayBucket.map(function (b) { return '<div class="quarter-event is-bucket"><span>🪣 ' + escapeHtml(b.title) + (b.done ? ' ✓' : '') + '</span><button type="button" class="quarter-event-remove" data-action="remove-bucket-item" data-id="' + b.id + '" aria-label="Remove">×</button></div>'; }).join('') +
+          noDayBucket.map(function (b) { return '<div class="quarter-event is-bucket"><span>' + escapeHtml(b.title) + (b.done ? ' ✓' : '') + '</span><button type="button" class="quarter-event-remove" data-action="remove-bucket-item" data-id="' + b.id + '" aria-label="Remove">×</button></div>'; }).join('') +
           noDayCal.map(function (c) { return '<div class="quarter-event is-calendar"><span>' + escapeHtml(c.title) + '</span><button type="button" class="quarter-event-remove" data-action="remove-calendar-event" data-id="' + c.id + '" aria-label="Remove">×</button></div>'; }).join('') +
           '</div>'
         : '';
@@ -15732,5 +15755,30 @@ Place this code in the empty space below. */
     initScheduleDrag();
   })();
   </script>
+<script id="emoji-scrub">
+/* Shows no emoji anywhere: strips them from any text on screen, including older saved titles. */
+(function () {
+  var rx = /[\uD83C-\uD83E][\uDC00-\uDFFF][️‍]*[ ]?|[☀-☄☇-☒☔-✒✨❌❎❓-❗❣-❤➕-➗➡⬅-⬇⭐⭕⌚⌛⏩-⏳][️‍]*[ ]?/g;
+  function scrub(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { if (rx.test(root.nodeValue)) { rx.lastIndex = 0; root.nodeValue = root.nodeValue.replace(rx, ''); } rx.lastIndex = 0; return; }
+    if (root.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(root.nodeName)) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false), n, list = [];
+    while ((n = w.nextNode())) { if (n.parentNode && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)) continue; list.push(n); }
+    list.forEach(scrub);
+    root.querySelectorAll("input[type=text]").forEach(function (i) { if (rx.test(i.value)) { rx.lastIndex = 0; i.value = i.value.replace(rx, ""); } rx.lastIndex = 0; });
+  }
+  function start() {
+    scrub(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        if (m.type === 'characterData') scrub(m.target);
+        else m.addedNodes.forEach(scrub);
+      });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
 </body>
 </html>
