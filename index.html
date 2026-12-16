@@ -853,7 +853,7 @@
   .shelf-tab{ font-family:var(--font-body); font-weight:600; font-size:12.5px; padding:6px 14px; }
   input[type="text"],input[type="number"],input[type="date"],input[type="time"],input[type="email"],select,textarea{ background:var(--surface); border-radius:12px; }
 
-  /* ===== new: mood, glance ring, week strip, goals, vision board, rhythm ===== */
+  /* ===== new: mood, glance ring, week strip, goals, rhythm ===== */
   .mood-row{ display:flex; gap:6px; flex-wrap:wrap; }
   .mood-chip{ font-family:var(--font-body); font-weight:600; font-size:12.5px; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:6px 13px; color:var(--ink-dim); cursor:pointer; }
   .mood-chip.mood-num{ min-width:36px; padding:6px 0; text-align:center; }
@@ -888,13 +888,6 @@
   .gp-step.is-done .gp-step-text{ text-decoration:line-through; color:var(--ink-dim); }
   .gp-step.is-late .goals-footnote{ color:var(--danger); }
   .gp-step-text{ flex:1; min-width:0; }
-  .vision-add-row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
-  .vision-add-row .trip-add-form{ margin-top:0; flex:1; }
-  .vision-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin-top:14px; }
-  .vision-tile{ position:relative; aspect-ratio:1; border-radius:18px; overflow:hidden; background:var(--surface-2); display:flex; align-items:center; justify-content:center; }
-  .vision-tile img{ width:100%; height:100%; object-fit:cover; display:block; }
-  .vision-tile.is-quote{ padding:12px; text-align:center; color:#2a2421; font-weight:700; font-size:15px; line-height:1.25; }
-  .vision-del{ position:absolute; top:6px; right:6px; width:24px; height:24px; border-radius:50%; border:0; background:rgba(35,30,27,.55); color:#fff; cursor:pointer; line-height:1; }
   .rh-plot{ display:grid; grid-template-columns:repeat(8,1fr); gap:6px; align-items:end; }
   .rh-plot-short{ grid-template-columns:repeat(7,1fr); }
   .rh-col{ display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; }
@@ -909,6 +902,12 @@
   .rh-stats strong{ font-size:18px; }
   .rh-stats span{ font-size:11px; color:var(--ink-dim); }
   #cal-root .schedule-day-label{ display:none; }
+  .cal-modal{ position:fixed; inset:0; z-index:60; background:rgba(35,30,27,.45); display:flex; align-items:center; justify-content:center; padding:16px; -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
+  .cal-modal[hidden]{ display:none; }
+  .cal-modal-card{ width:100%; max-width:440px; max-height:88vh; overflow:auto; background:var(--surface); border:1px solid var(--line); border-radius:22px; padding:18px; box-shadow:0 20px 50px rgba(0,0,0,.28); }
+  .cal-modal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .cal-modal-card .trip-add-form input[type=text]{ min-width:0; }
+  .cal-plus{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
 </style>
 </head>
 <body>
@@ -10228,14 +10227,10 @@ Place this code in the empty space below. */
         <p class="goals-footnote" style="margin:0 0 12px;">Break a goal into steps with dates. Progress is counted for you, and dated steps show on the Calendar.</p>
         <div id="goal-plans-root"></div>
       </section>
-
-      <section class="panel" data-tab="vision">
-        <h2 style="margin-bottom:4px;">Vision board</h2>
-        <p class="goals-footnote" style="margin:0 0 12px;">Pictures and words for what you're building toward.</p>
-        <div id="vision-root"></div>
-      </section>
     </div>
   </div>
+
+  <div id="cal-modal" class="cal-modal" hidden role="dialog" aria-modal="true" aria-label="Add to calendar"></div>
 
   <div id="rest-timer" class="rest-timer" hidden="" role="status" aria-live="polite">
     <div class="rest-timer-top">
@@ -10434,7 +10429,6 @@ Place this code in the empty space below. */
     if (!state.mood || typeof state.mood !== 'object' || Array.isArray(state.mood)) state.mood = {};      // { 'YYYY-MM-DD': { mood: 1-5, energy: 1-5 } }
     if (!Array.isArray(state.goalPlans)) state.goalPlans = [];                                          // goals with dated steps
     state.goalPlans.forEach(function (g) { if (!Array.isArray(g.steps)) g.steps = []; if (g.due === undefined) g.due = null; });
-    if (!Array.isArray(state.vision)) state.vision = [];                                                // vision-board tiles
     }
     normalizeState();
     state.activePage = 'today'; // always open on the Today screen
@@ -11838,7 +11832,7 @@ Place this code in the empty space below. */
       habits: [['thisweek', 'This week'], ['month', 'Month'], ['edit', 'Edit']],
       beauty: [['products', 'Products'], ['looks', 'Looks'], ['sale', 'Sale'], ['picks', 'Picks']],
       travel: [['planned', 'Planned'], ['wishlist', 'Wishlist'], ['visited', 'Visited']],
-      bucketlist: [['bucket', 'Bucket list'], ['goals', 'Goals'], ['vision', 'Vision board']]
+      bucketlist: [['bucket', 'Bucket list'], ['goals', 'Goals']]
     };
     var pageTabState = {};
     try { pageTabState = JSON.parse(localStorage.getItem('diaryTabs') || '{}') || {}; } catch (e) { pageTabState = {}; }
@@ -12118,7 +12112,7 @@ Place this code in the empty space below. */
       var filterBar = '<div class="shelf-tabs">' + CAL_FILTERS.map(function (f) {
         return '<button type="button" class="shelf-tab' + (calFilters[f[0]] ? ' is-active' : '') + '" data-action="cal-filter" data-filter="' + f[0] + '">' + f[1] + '</button>';
       }).join('') + '</div>';
-      var nav = '<div class="goals-week-nav"><button type="button" class="week-nav-btn" data-action="cal-prev" aria-label="Previous">‹</button><button type="button" class="week-nav-btn" data-action="cal-today" aria-label="Today" style="width:auto;padding:0 10px;font-size:11px;">Today</button><button type="button" class="week-nav-btn" data-action="cal-next" aria-label="Next">›</button></div>';
+      var nav = '<div class="goals-week-nav"><button type="button" class="week-nav-btn" data-action="cal-prev" aria-label="Previous">‹</button><button type="button" class="week-nav-btn" data-action="cal-today" aria-label="Today" style="width:auto;padding:0 10px;font-size:11px;">Today</button><button type="button" class="week-nav-btn" data-action="cal-next" aria-label="Next">›</button><button type="button" class="week-nav-btn cal-plus" data-action="cal-open-add" aria-label="Add to calendar">+</button></div>';
       var body = '';
       if (calView === 'month') {
         var cells = GOAL_DAY_LABELS.map(function (l) { return '<span class="gm-head">' + l.charAt(0) + '</span>'; }).join('');
@@ -12163,13 +12157,8 @@ Place this code in the empty space below. */
           '<form id="quick-add-form" class="beauty-form"><input type="text" id="quick-add-title" placeholder="e.g. Meditate" maxlength="40"><input type="number" id="quick-add-hours" min="0.5" step="0.5" placeholder="Hours" style="flex:0 0 90px;"><button type="submit" class="ghost-btn">+ Add button</button></form></div></details>' +
           '<div id="daily-schedule" class="daily-schedule"></div>';
       }
-      var addPanel = '<section class="panel" id="cal-add-panel"><h3 class="cal-agenda-title">Add to ' + escapeHtml(selDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })) + '</h3>' +
-        hubAddForm('calevent', '<input type="text" name="title" placeholder="Add an event" maxlength="60"><input type="time" name="time" class="trip-amt" style="width:120px;">', '+ Add') +
-        '<p class="goals-footnote" style="margin:8px 0 4px;">Repeats on (optional) — pick days to make it a repeating event:</p><div class="weekday-picker" id="calendar-event-weekday-picker"></div>' +
-        '<details class="routines-details" style="margin-top:10px;"><summary>Repeating events</summary><div class="routines-body"><div id="calendar-events-list"></div></div></details></section>';
       el.innerHTML = '<section class="panel"><div class="panel-head-row"><h2 style="font-size:16px;">' + escapeHtml(title) + '</h2>' + nav + '</div>' +
-        viewBar + filterBar + body + '</section>' + addPanel;
-      renderCalendarFormWeekdayPicker(); renderCalendarEventsList();
+        viewBar + filterBar + body + '</section>';
       if (calView === 'day') renderDailySchedule();
     }
     /* ---- mood & energy: a one-tap daily check-in on the Today screen (state.mood[date] = { mood, energy }) ---- */
@@ -12218,22 +12207,6 @@ Place this code in the empty space below. */
         (cards || '<p class="goals-footnote" style="margin-top:12px;">No goals yet. Add one above, then give it steps with dates.</p>');
     }
 
-    /* ---- vision board: quote tiles and small photos ---- */
-    var VISION_TONES = ['#e8c9a0', '#e9c1bc', '#bdd3e0', '#cdc5e0', '#c5d9c5'];
-    function renderVision() {
-      var el = document.getElementById('vision-root');
-      if (!el) return;
-      var tiles = state.vision.map(function (v) {
-        var del = '<button type="button" class="vision-del" data-action="vision-del" data-id="' + v.id + '" aria-label="Remove">×</button>';
-        if (v.kind === 'image') return '<div class="vision-tile"><img src="' + attr(v.src) + '" alt="" loading="lazy">' + del + '</div>';
-        return '<div class="vision-tile is-quote" style="background:' + VISION_TONES[(v.tone || 0) % VISION_TONES.length] + ';"><span>' + escapeHtml(v.text) + '</span>' + del + '</div>';
-      }).join('');
-      el.innerHTML = hubAddForm('visionquote', '<input type="text" name="title" placeholder="Add words, e.g. Strong and calm" maxlength="90">', '+ Add words') +
-        '<div class="vision-add-row"><label class="ghost-btn" style="cursor:pointer;">Add a photo<input type="file" id="vision-file" accept="image/*" hidden></label>' +
-        hubAddForm('visionurl', '<input type="text" name="url" placeholder="or paste an image link">', '+ Add link') + '</div>' +
-        (tiles ? '<div class="vision-grid">' + tiles + '</div>' : '<p class="goals-footnote" style="margin-top:12px;">Nothing here yet. Add a photo or some words.</p>');
-    }
-
     /* ---- fitness rhythm: last 8 weeks against your weekly goal ---- */
     function renderRhythm() {
       var el = document.getElementById('rhythm-root');
@@ -12274,6 +12247,25 @@ Place this code in the empty space below. */
         '<p class="goals-footnote" style="margin:12px 0 6px;">What you do most</p>' + mixHTML;
     }
 
+    /* ---- add-to-calendar pop-up: opened by the + buttons, so the form doesn't take up room on the page ---- */
+    function openCalModal(dateIso) {
+      var el = document.getElementById('cal-modal');
+      if (!el) return;
+      calendarFormWeekdays = [];
+      el.innerHTML = '<div class="cal-modal-card"><div class="cal-modal-head"><h3 class="cal-agenda-title" style="margin:0;">Add to calendar</h3><button type="button" class="trip-del" data-action="cal-close-add" aria-label="Close">×</button></div>' +
+        hubAddForm('calevent', '<input type="text" name="title" placeholder="What\'s happening?" maxlength="60" style="flex:1 1 100%;"><input type="date" name="date" class="trip-amt" value="' + attr(dateIso) + '" aria-label="Date"><input type="time" name="time" class="trip-amt" style="width:120px;" aria-label="Time (optional)">', 'Save') +
+        '<p class="goals-footnote" style="margin:12px 0 4px;">Repeats on (optional) — pick days to make it repeat every week:</p><div class="weekday-picker" id="calendar-event-weekday-picker"></div>' +
+        '<details class="routines-details" style="margin-top:12px;"><summary>Repeating events</summary><div class="routines-body"><div id="calendar-events-list"></div></div></details></div>';
+      el.hidden = false;
+      renderCalendarFormWeekdayPicker(); renderCalendarEventsList();
+      var t = el.querySelector('input[name="title"]'); if (t) t.focus();
+    }
+    function closeCalModal() {
+      var el = document.getElementById('cal-modal');
+      if (el) { el.hidden = true; el.innerHTML = ''; }
+    }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCalModal(); });
+    document.addEventListener('click', function (e) { if (e.target && e.target.id === 'cal-modal') closeCalModal(); });
     function upcomingItems(days, limit) {
       var out = [];
       for (var i = 1; i <= days && out.length < limit; i++) {
@@ -14376,7 +14368,6 @@ Place this code in the empty space below. */
       renderTravelBeauty();
       renderBucketList();
       renderGoalPlans();
-      renderVision();
       renderRhythm();
       renderQuarterCalendar();
       applyPageTabs();
@@ -14711,10 +14702,6 @@ Place this code in the empty space below. */
         state.goalPlans = state.goalPlans.filter(function (x) { return x.id !== btn.getAttribute('data-id'); });
         renderGoalPlans(); renderCalendarPage(); renderTodayScreen(); scheduleSave();
 
-      } else if (action === 'vision-del') {
-        state.vision = state.vision.filter(function (x) { return x.id !== btn.getAttribute('data-id'); });
-        renderVision(); scheduleSave();
-
       } else if (action === 'today-go') {
         state.activePage = btn.getAttribute('data-page');
         if (btn.getAttribute('data-key')) setPageTab(btn.getAttribute('data-key'), btn.getAttribute('data-ptab'));
@@ -14767,12 +14754,11 @@ Place this code in the empty space below. */
         try { localStorage.setItem('diaryCalView', calView); } catch (e) {}
         renderCalendarPage();
 
-      } else if (action === 'cal-add-day' || action === 'cal-slot') {
-        if (action === 'cal-add-day') calSelected = btn.getAttribute('data-date');
-        var slotHour = action === 'cal-slot' ? btn.getAttribute('data-hour') : '';
-        renderCalendarPage();
-        var cf = document.querySelector('#cal-root form[data-hub-form="calevent"]');
-        if (cf) { if (slotHour) cf.elements.time.value = slotHour; cf.elements.title.focus(); cf.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      } else if (action === 'cal-open-add' || action === 'cal-add-day') {
+        openCalModal(action === 'cal-add-day' ? btn.getAttribute('data-date') : (calSelected || todayISO()));
+
+      } else if (action === 'cal-close-add') {
+        closeCalModal();
 
       } else if (action === 'cal-filter') {
         var cfKey = btn.getAttribute('data-filter'); calFilters[cfKey] = !calFilters[cfKey];
@@ -15545,27 +15531,6 @@ Place this code in the empty space below. */
       if (d && d.classList && d.classList.contains('trip-sec')) travelSecOpen[d.getAttribute('data-sec')] = d.open;
       if (d && d.open && d.querySelector && d.querySelector('#progress-list')) renderProgress();
     }, true);
-    document.body.addEventListener('change', function (e) {
-      var t = e.target;
-      if (!t || t.id !== 'vision-file' || !t.files || !t.files[0]) return;
-      var file = t.files[0];
-      if (state.vision.filter(function (v) { return v.kind === 'image' && v.src.indexOf('data:') === 0; }).length >= 10) { showToast('Vision board photos are limited to 10 so syncing stays quick. Remove one first.'); t.value = ''; return; }
-      var fr = new FileReader();
-      fr.onload = function () {
-        var im = new Image();
-        im.onload = function () {
-          var sc = Math.min(1, 320 / Math.max(im.width, im.height)), c = document.createElement('canvas');
-          c.width = Math.max(1, Math.round(im.width * sc)); c.height = Math.max(1, Math.round(im.height * sc));
-          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-          state.vision.push({ id: uid('v'), kind: 'image', src: c.toDataURL('image/jpeg', 0.62) });
-          renderVision(); scheduleSave();
-        };
-        im.onerror = function () { showToast("Couldn't read that image."); };
-        im.src = fr.result;
-      };
-      fr.readAsDataURL(file);
-      t.value = '';
-    });
     document.body.addEventListener('dragstart', function (e) {
       var r = e.target.closest && e.target.closest('[data-cal-drag]');
       if (!r) return;
@@ -15599,8 +15564,11 @@ Place this code in the empty space below. */
         var hTitle = hEl.title ? hEl.title.value.trim() : '';
         if (hk === 'calevent' && hTitle) {
           var repeats = calendarFormWeekdays.slice();
-          state.calendarEvents.push({ id: uid('ce'), title: hTitle, date: repeats.length ? null : (calSelected || todayISO()), month: null, weekdays: repeats, startTime: hEl.time.value || null, durationMin: 60 });
+          var evDate = hEl.date.value || calSelected || todayISO();
+          state.calendarEvents.push({ id: uid('ce'), title: hTitle, date: repeats.length ? null : evDate, month: null, weekdays: repeats, startTime: hEl.time.value || null, durationMin: 60 });
           calendarFormWeekdays = [];
+          if (!repeats.length) calSelected = evDate;
+          closeCalModal();
           renderCalendarPage(); renderTodayScreen(); scheduleSave();
           return;
         }
@@ -15612,17 +15580,6 @@ Place this code in the empty space below. */
         if (hk === 'goalstep' && hTitle) {
           var gpS = state.goalPlans.find(function (x) { return x.id === hEl.gid.value; });
           if (gpS) { gpS.steps.push({ id: uid('gs'), text: hTitle, date: hEl.date.value || null, done: false }); renderGoalPlans(); renderCalendarPage(); renderTodayScreen(); scheduleSave(); }
-          return;
-        }
-        if (hk === 'visionquote' && hTitle) {
-          state.vision.push({ id: uid('v'), kind: 'quote', text: hTitle, tone: state.vision.length % 5 });
-          renderVision(); scheduleSave();
-          return;
-        }
-        if (hk === 'visionurl' && hEl.url.value.trim()) {
-          var vUrl = hEl.url.value.trim();
-          if (/^https?:\/\//i.test(vUrl)) { state.vision.push({ id: uid('v'), kind: 'image', src: vUrl }); renderVision(); scheduleSave(); }
-          else showToast('Paste a link that starts with http:// or https://');
           return;
         }
         if (hk === 'food' && hTitle) {
