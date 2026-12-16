@@ -548,6 +548,7 @@
   .cal-workouts{ background:var(--accent); }
   .cal-workouts.is-planned{ background:transparent; border:1.5px solid var(--accent); }
   .cal-sister{ background:#8a5a8f; }
+  .cal-goals{ background:var(--apricot); }
   .cal-agenda-title{ margin:0 0 10px; font-size:15px; font-weight:600; color:var(--ink); }
   .cal-agenda-row{ display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:13.5px; color:var(--ink); }
   .cal-agenda-row.is-planned{ color:var(--ink-dim); }
@@ -851,6 +852,63 @@
   :root[data-theme="dark"] .page-nav-btn.is-active{ background:var(--accent); }
   .shelf-tab{ font-family:var(--font-body); font-weight:600; font-size:12.5px; padding:6px 14px; }
   input[type="text"],input[type="number"],input[type="date"],input[type="time"],input[type="email"],select,textarea{ background:var(--surface); border-radius:12px; }
+
+  /* ===== new: mood, glance ring, week strip, goals, vision board, rhythm ===== */
+  .mood-row{ display:flex; gap:6px; flex-wrap:wrap; }
+  .mood-chip{ font-family:var(--font-body); font-weight:600; font-size:12.5px; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:6px 13px; color:var(--ink-dim); cursor:pointer; }
+  .mood-chip.mood-num{ min-width:36px; padding:6px 0; text-align:center; }
+  .mood-chip.is-on{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  .mood-week{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:12px; }
+  .mood-day{ display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .mood-bar-wrap{ height:44px; width:100%; max-width:26px; background:var(--surface-2); border-radius:8px; display:flex; align-items:flex-end; overflow:hidden; }
+  .mood-bar{ width:100%; background:var(--apricot); border-radius:8px 8px 0 0; }
+  .mood-en{ font-size:11px; color:var(--ink-dim); }
+  .mood-dl{ font-size:10.5px; color:var(--ink-dim); }
+  .today-glance{ display:flex; align-items:center; gap:16px; margin-bottom:12px; }
+  .glance-ring{ position:relative; width:84px; height:84px; flex:none; }
+  .glance-ring circle{ fill:none; stroke-width:8; }
+  .ring-bg{ stroke:var(--surface-2); }
+  .ring-fg{ stroke:var(--good); stroke-linecap:round; transition:stroke-dasharray .3s ease; }
+  .glance-pct{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:16px; }
+  .glance-side{ flex:1; min-width:0; }
+  .today-week{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .today-day{ display:flex; flex-direction:column; align-items:center; gap:2px; background:transparent; border:1px solid transparent; border-radius:12px; padding:5px 0; cursor:pointer; color:var(--ink); font-family:var(--font-body); min-width:0; }
+  .today-day.is-today{ background:var(--accent); color:var(--accent-ink); }
+  .today-day .td-l{ font-size:10.5px; opacity:.7; }
+  .today-day .td-n{ font-size:14px; font-weight:600; }
+  .td-bar{ width:70%; height:3px; border-radius:2px; background:rgba(120,100,90,.22); overflow:hidden; }
+  .td-bar i{ display:block; height:100%; background:var(--good); }
+  .td-dot{ width:5px; height:5px; border-radius:50%; background:var(--apricot); }
+  .td-dot.is-empty{ background:transparent; }
+  .gp-card{ border:1px solid var(--line); border-radius:16px; padding:12px 14px; margin-top:12px; background:var(--surface); }
+  .gp-card.is-done{ border-color:var(--good); }
+  .gp-head{ display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .gp-title{ font-weight:700; font-size:15px; flex:1; min-width:0; }
+  .gp-step{ display:flex; align-items:center; gap:10px; padding:5px 0; border-bottom:1px dashed var(--line); font-size:13.5px; }
+  .gp-step.is-done .gp-step-text{ text-decoration:line-through; color:var(--ink-dim); }
+  .gp-step.is-late .goals-footnote{ color:var(--danger); }
+  .gp-step-text{ flex:1; min-width:0; }
+  .vision-add-row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+  .vision-add-row .trip-add-form{ margin-top:0; flex:1; }
+  .vision-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin-top:14px; }
+  .vision-tile{ position:relative; aspect-ratio:1; border-radius:18px; overflow:hidden; background:var(--surface-2); display:flex; align-items:center; justify-content:center; }
+  .vision-tile img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .vision-tile.is-quote{ padding:12px; text-align:center; color:#2a2421; font-weight:700; font-size:15px; line-height:1.25; }
+  .vision-del{ position:absolute; top:6px; right:6px; width:24px; height:24px; border-radius:50%; border:0; background:rgba(35,30,27,.55); color:#fff; cursor:pointer; line-height:1; }
+  .rh-plot{ display:grid; grid-template-columns:repeat(8,1fr); gap:6px; align-items:end; }
+  .rh-plot-short{ grid-template-columns:repeat(7,1fr); }
+  .rh-col{ display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; }
+  .rh-track{ width:100%; max-width:30px; height:84px; background:var(--surface-2); border-radius:8px; display:flex; align-items:flex-end; overflow:hidden; }
+  .rh-track.rh-short{ height:54px; }
+  .rh-bar{ width:100%; background:var(--accent-2); border-radius:8px 8px 0 0; }
+  .rh-bar.is-hit{ background:var(--accent); }
+  .rh-n{ font-size:11px; color:var(--ink-dim); }
+  .rh-l{ font-size:10px; color:var(--ink-dim); white-space:nowrap; }
+  .rh-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  .rh-stats div{ display:flex; flex-direction:column; background:var(--surface-2); border-radius:14px; padding:8px 10px; }
+  .rh-stats strong{ font-size:18px; }
+  .rh-stats span{ font-size:11px; color:var(--ink-dim); }
+  #cal-root .schedule-day-label{ display:none; }
 </style>
 </head>
 <body>
@@ -875,23 +933,6 @@
 
     <div class="page" data-page="habits" id="page-habits">
       <div class="page-tabs" data-tabbar="habits"></div>
-      <section class="panel" data-tab="thisweek">
-        <h2 style="margin-bottom:4px;">Daily Schedule</h2>
-        <p class="goals-footnote" style="margin:0 0 14px;">Work (Mon–Fri, 8–5) and anything on your calendar items with a set time fill in automatically. Drag a chip below (or an already-scheduled item) onto a slot to place or move it, or just type in any slot to add, change, or clear it — an empty slot means nothing's there.</p>
-        <details class="routines-details" style="margin-bottom:14px;">
-          <summary>Manage quick-add buttons</summary>
-          <div class="routines-body">
-            <div id="quick-add-list"></div>
-            <form id="quick-add-form" class="beauty-form">
-              <input type="text" id="quick-add-title" placeholder="e.g. Meditate" maxlength="40">
-              <input type="number" id="quick-add-hours" min="0.5" step="0.5" placeholder="Hours" style="flex:0 0 90px;">
-              <button type="submit" class="ghost-btn">+ Add button</button>
-            </form>
-          </div>
-        </details>
-        <div id="daily-schedule" class="daily-schedule"></div>
-      </section>
-
       <section class="panel goals-panel" data-tab="thisweek" aria-labelledby="goals-heading">
         <div class="panel-head-row">
           <h2 id="goals-heading">Weekly Goals </h2>
@@ -994,6 +1035,11 @@
       <section class="panel" data-tab="progress">
         <h2 style="font-size:16px;margin-bottom:8px;">Personal Records</h2>
         <div id="pr-list"></div>
+      </section>
+
+      <section class="panel" data-tab="progress">
+        <h2 style="font-size:16px;margin-bottom:8px;">Your rhythm</h2>
+        <div id="rhythm-root"></div>
       </section>
 
       <div class="content-grid">
@@ -10163,26 +10209,10 @@ Place this code in the empty space below. */
     <div class="page" data-page="calendar" id="page-calendar"><div id="cal-root"></div></div>
 
     <div class="page" data-page="bucketlist" id="page-bucketlist">
-      <section class="panel">
-        <p class="goals-footnote" style="margin:0;">Your calendar moved to the <strong>Calendar</strong> page, where events, trips, workouts and bucket-list items all show together. Add recurring plans below.</p>
-      </section>
-
-      <section class="panel">
-        <h2 style="margin-bottom:4px; font-size:16px;">Calendar items</h2>
-        <p class="goals-footnote" style="margin:0 0 14px;">Anything that isn't a bucket-list item — a hobby, a class, a recurring plan. There's no live Google Calendar connector a static page can call out to, so ask me in chat to pull recurring things from your real calendar (I have that access), or add one by hand below: give it specific weekdays for something repeating (like an online course's class days), a month for a one-off, or leave both blank for something ongoing with no fixed day.</p>
-        <form id="calendar-event-form" class="beauty-form">
-          <input type="text" id="calendar-event-title" placeholder="e.g. Learning French" maxlength="80">
-          <input type="date" id="calendar-event-date" aria-label="Exact date (optional, for a one-off)">
-          <input type="month" id="calendar-event-month" aria-label="Month (optional, scopes a repeat)">
-          <button type="submit" class="ghost-btn">+ Add</button>
-        </form>
-        <div class="weekday-picker" id="calendar-event-weekday-picker"></div>
-        <div id="calendar-events-list"></div>
-      </section>
-
-      <section class="panel">
+      <div class="page-tabs" data-tabbar="bucketlist"></div>
+      <section class="panel" data-tab="bucket">
         <h2 style="margin-bottom:10px;">Bucket List </h2>
-        <p class="goals-footnote" style="margin:0 0 14px;">Add something you want to do, with the month you're aiming for it — items with a month land on the quarterly calendar above automatically.</p>
+        <p class="goals-footnote" style="margin:0 0 14px;">Add something you want to do, with the month you're aiming for it — items with a month show up on the Calendar page.</p>
         <form id="bucket-form" class="beauty-form">
           <input type="text" id="bucket-title" placeholder="Something you want to do" maxlength="100">
           <input type="url" id="bucket-url" placeholder="Link (optional)">
@@ -10191,6 +10221,18 @@ Place this code in the empty space below. */
         </form>
         <p class="goals-footnote" style="margin:2px 0 12px;">If it's something repeating (a course, a class) tap the days it happens on any item below, and it'll show on those days on the calendar.</p>
         <div id="bucket-list"></div>
+      </section>
+
+      <section class="panel" data-tab="goals">
+        <h2 style="margin-bottom:4px;">Goals</h2>
+        <p class="goals-footnote" style="margin:0 0 12px;">Break a goal into steps with dates. Progress is counted for you, and dated steps show on the Calendar.</p>
+        <div id="goal-plans-root"></div>
+      </section>
+
+      <section class="panel" data-tab="vision">
+        <h2 style="margin-bottom:4px;">Vision board</h2>
+        <p class="goals-footnote" style="margin:0 0 12px;">Pictures and words for what you're building toward.</p>
+        <div id="vision-root"></div>
       </section>
     </div>
   </div>
@@ -10389,6 +10431,10 @@ Place this code in the empty space below. */
       if (typeof ce.durationMin !== 'number') ce.durationMin = 60;
       delete ce.recurring;
     });
+    if (!state.mood || typeof state.mood !== 'object' || Array.isArray(state.mood)) state.mood = {};      // { 'YYYY-MM-DD': { mood: 1-5, energy: 1-5 } }
+    if (!Array.isArray(state.goalPlans)) state.goalPlans = [];                                          // goals with dated steps
+    state.goalPlans.forEach(function (g) { if (!Array.isArray(g.steps)) g.steps = []; if (g.due === undefined) g.due = null; });
+    if (!Array.isArray(state.vision)) state.vision = [];                                                // vision-board tiles
     }
     normalizeState();
     state.activePage = 'today'; // always open on the Today screen
@@ -10404,7 +10450,7 @@ Place this code in the empty space below. */
       { id: 'travel', label: 'Travel' },
       { id: 'beauty', label: 'Beauty' },
       { id: 'books', label: 'Books' },
-      { id: 'bucketlist', label: 'Bucket List' }
+      { id: 'bucketlist', label: 'Goals & Bucket List' }
     ];
 
     var DAY_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Monday-first display order; values are JS Date getDay() indices
@@ -11791,7 +11837,8 @@ Place this code in the empty space below. */
       exercise: [['today', 'Today'], ['progress', 'Progress'], ['ledger', 'Ledger'], ['plan', 'Plan']],
       habits: [['thisweek', 'This week'], ['month', 'Month'], ['edit', 'Edit']],
       beauty: [['products', 'Products'], ['looks', 'Looks'], ['sale', 'Sale'], ['picks', 'Picks']],
-      travel: [['planned', 'Planned'], ['wishlist', 'Wishlist'], ['visited', 'Visited']]
+      travel: [['planned', 'Planned'], ['wishlist', 'Wishlist'], ['visited', 'Visited']],
+      bucketlist: [['bucket', 'Bucket list'], ['goals', 'Goals'], ['vision', 'Vision board']]
     };
     var pageTabState = {};
     try { pageTabState = JSON.parse(localStorage.getItem('diaryTabs') || '{}') || {}; } catch (e) { pageTabState = {}; }
@@ -11847,6 +11894,7 @@ Place this code in the empty space below. */
       var idx = mondayIndex(now), weekday = now.getDay();
       var wk = ensureCurrentGoalWeek();
       var cards = [];
+      cards.push(todayCardHTML('How are you feeling?', '', moodCardHTML(), null));
 
       // workout
       var routine = getRoutine(state.schedule[weekday]);
@@ -11882,7 +11930,7 @@ Place this code in the empty space below. */
         if (g.bottles) extra = '<span class="today-habit-note">' + (Number(v) || 0) + ' of ' + g.bottles + '</span>';
         rows += '<button type="button" class="today-habit' + (done ? ' is-done' : '') + '" data-action="today-habit" data-goal="' + g.id + '"><span class="today-check">' + (done ? '✓' : '') + '</span><span class="today-habit-label">' + label + extra + '</span></button>';
       });
-      cards.push(todayCardHTML('Habits today', '', '<p class="goals-footnote" style="margin:0 0 8px;"><strong>' + doneN + '</strong> of ' + total + ' done · weekly score ' + (function () { var s = computeGoalsScore(wk); return s.applicable ? Math.round(s.done / s.applicable * 100) : 0; })() + '%</p><div class="today-habits">' + (rows || '<p class="goals-footnote">No habits scheduled today.</p>') + '</div>', ['habits', 'habits', 'thisweek']));
+      cards.push(todayCardHTML('Habits today', '', '<p class="goals-footnote" style="margin:0 0 8px;">Weekly score ' + (function () { var s = computeGoalsScore(wk); return s.applicable ? Math.round(s.done / s.applicable * 100) : 0; })() + '%</p><div class="today-habits">' + (rows || '<p class="goals-footnote">No habits scheduled today.</p>') + '</div>', ['habits', 'habits', 'thisweek']));
 
       // nutrition: today's calorie target (from your goal + exercise), what you've logged, and your planned meals as one-tap logs
       var ng = computeNutritionGoal();
@@ -11951,7 +11999,21 @@ Place this code in the empty space below. */
       rBody += '<p class="goals-footnote">' + readingGoalText(readingGoalDone(), Number(state.readingGoal.target) || 0) + ' this year</p>';
       cards.push(todayCardHTML('Reading', '', rBody, ['books']));
 
-      el.innerHTML = '<div class="today-hero"><h2>' + greet + '</h2><p>' + now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) + '</p></div><div class="today-grid">' + cards.join('') + '</div>';
+      // at a glance: one ring for today's workout, habits and planned meals, plus the week strip (tap a day to open it in the Calendar)
+      var gTotal = total, gDone = doneN;
+      if (routine || active) { gTotal++; if (active && active.finished) gDone++; }
+      if (plan) ['breakfast', 'lunch', 'dinner', 'snack'].forEach(function (k) { if (plan[k]) { gTotal++; if (foodToday.some(function (x) { return x.planKey === k; })) gDone++; } });
+      var gPct = gTotal ? Math.round(gDone / gTotal * 100) : 0, circ = 2 * Math.PI * 34;
+      var ring = '<div class="glance-ring"><svg viewBox="0 0 80 80" width="84" height="84" aria-hidden="true"><circle cx="40" cy="40" r="34" class="ring-bg"/><circle cx="40" cy="40" r="34" class="ring-fg"' + (gPct ? '' : ' style="opacity:0"') + ' stroke-dasharray="' + (circ * gPct / 100).toFixed(1) + ' ' + circ.toFixed(1) + '" transform="rotate(-90 40 40)"/></svg><span class="glance-pct num">' + gPct + '%</span></div>';
+      var wkStart = parseLocalISO(currentWeekStart()), strip = '';
+      for (var si = 0; si < 7; si++) {
+        var sd = new Date(wkStart); sd.setDate(sd.getDate() + si);
+        var siso = isoFromDate(sd), sst = sd <= now ? habitDayStats(sd) : null;
+        var sbusy = calItemsFor(siso).some(function (it) { return it.type === 'events' || it.type === 'trips' || it.type === 'goals'; });
+        strip += '<button type="button" class="today-day' + (siso === todayISO() ? ' is-today' : '') + '" data-action="today-day" data-date="' + siso + '"><span class="td-l">' + GOAL_DAY_LABELS[si].charAt(0) + '</span><span class="td-n num">' + sd.getDate() + '</span><span class="td-bar"><i style="width:' + (sst && sst.hasData && sst.applicable ? Math.round(sst.pct * 100) : 0) + '%"></i></span><span class="td-dot' + (sbusy ? '' : ' is-empty') + '"></span></button>';
+      }
+      var glance = '<section class="today-card today-glance">' + ring + '<div class="glance-side"><p class="today-big" style="margin:0;">' + (gTotal ? gDone + ' of ' + gTotal + ' done today' : 'Nothing planned today') + '</p><p class="goals-footnote" style="margin:2px 0 8px;">Workout, habits and planned meals</p><div class="today-week">' + strip + '</div></div></section>';
+      el.innerHTML = '<div class="today-hero"><h2>' + greet + '</h2><p>' + now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) + '</p></div>' + glance + '<div class="today-grid">' + cards.join('') + '</div>';
     }
     /* ---- theme: Auto follows the phone/computer setting; Light and Dark override it on this device ---- */
     function applyTheme() {
@@ -11974,8 +12036,8 @@ Place this code in the empty space below. */
     /* ---- one calendar for everything: events, trips, workouts (done + scheduled), your sister's workouts,
        bucket-list items, and a shaded habit score per day. Tap a day for its agenda. ---- */
     var calSelected = null;
-    var CAL_FILTERS = [['events', 'Events'], ['trips', 'Trips'], ['workouts', 'Workouts'], ['sister', 'Sister'], ['habits', 'Habits']];
-    var calFilters = { events: true, trips: true, workouts: true, sister: true, habits: true };
+    var CAL_FILTERS = [['events', 'Events'], ['trips', 'Trips'], ['workouts', 'Workouts'], ['sister', 'Sister'], ['goals', 'Goals'], ['habits', 'Habits']];
+    var calFilters = { events: true, trips: true, workouts: true, sister: true, goals: true, habits: true };
     try { var savedCal = JSON.parse(localStorage.getItem('diaryCalFilters') || 'null'); if (savedCal) calFilters = Object.assign(calFilters, savedCal); } catch (e) {}
     function calSessionsOn(list, dateIso) {
       return (list || []).filter(function (s) { return s.date === dateIso && (s.manualEntry || (s.exercises || []).some(hasAnyProgress)); });
@@ -12005,6 +12067,10 @@ Place this code in the empty space below. */
         if (rt) items.push({ type: 'workouts', icon: '', label: rt.name + ' (scheduled)', time: '', sort: '50:00', planned: true });
       }
       calSessionsOn(state.partnerSessions, dateIso).forEach(function (s) { items.push({ type: 'sister', icon: '', label: 'Your sister: ' + s.routineName, time: '', sort: '51:00', done: true }); });
+      state.goalPlans.forEach(function (g) {
+        (g.steps || []).forEach(function (st) { if (st.date === dateIso && !st.done) items.push({ type: 'goals', icon: '', label: g.title + ': ' + st.text, time: '', sort: '60:00' }); });
+        if (g.due === dateIso && !g.done) items.push({ type: 'goals', icon: '', label: 'Goal due: ' + g.title, time: '', sort: '60:00' });
+      });
       return items.sort(function (a, b) { return a.sort < b.sort ? -1 : (a.sort > b.sort ? 1 : 0); });
     }
     function calTimeLabel(hhmm) {
@@ -12027,7 +12093,7 @@ Place this code in the empty space below. */
     function calRowHTML(it, withTime) {
       var drag = it.removable ? ' draggable="true" data-cal-drag="' + it.id + '"' : '';
       return '<div class="cal-agenda-row' + (it.planned || it.status === 'visited' ? ' is-planned' : '') + '"' + drag + '>' +
-        (withTime ? '<span class="cal-agenda-time num">' + escapeHtml(calTimeLabel(it.time)) + '</span>' : '') +
+        (withTime && it.time ? '<span class="cal-agenda-time num">' + escapeHtml(calTimeLabel(it.time)) + '</span>' : '') +
         '<span>' + it.icon + ' ' + escapeHtml(it.label) + (!withTime && it.time ? ' <span class="goals-footnote" style="margin:0;">' + escapeHtml(calTimeLabel(it.time)) + '</span>' : '') + '</span>' +
         (it.repeats ? '<span class="goals-footnote" style="margin:0;">repeats</span>' : '') +
         (it.removable ? '<button type="button" class="trip-del" data-action="cal-del-event" data-id="' + it.id + '" aria-label="Remove">×</button>' : '') + '</div>';
@@ -12090,26 +12156,124 @@ Place this code in the empty space below. */
         body = '<p class="goals-footnote" style="margin:0 0 8px;">' + total + ' item' + (total === 1 ? '' : 's') + ' this week · ' + todayCount + ' today</p>' + cards + '<p class="goals-footnote" style="margin:8px 0 0;">Drag your own events between days.</p>';
       } else {
         var dayItems = calVisible(calSelected);
-        var untimed = dayItems.filter(function (it) { return !it.time; });
-        var rows = '<div class="cal-slot cal-drop" data-cal-drop="' + calSelected + '"><span class="cal-agenda-time num">All day</span><div class="cal-slot-items">' +
-          (untimed.map(function (it) { return calRowHTML(it, false); }).join('') || '<span class="goals-footnote" style="margin:0;">Nothing all-day.</span>') + '</div></div>';
-        for (var h = 7; h <= 21; h++) {
-          var hh = (h < 10 ? '0' : '') + h + ':00';
-          var inHour = dayItems.filter(function (it) {
-            if (!it.time) return false;
-            var hr = Math.max(7, Math.min(21, parseInt(it.time.slice(0, 2), 10)));
-            return hr === h;
-          });
-          rows += '<div class="cal-slot cal-drop" data-action="cal-slot" data-hour="' + hh + '" data-cal-drop="' + calSelected + '"><span class="cal-agenda-time num">' + calTimeLabel(hh) + '</span><div class="cal-slot-items">' +
-            inHour.map(function (it) { return calRowHTML(it, false); }).join('') + '</div></div>';
-        }
-        body = rows + '<p class="goals-footnote" style="margin:8px 0 0;">Tap a time slot to start a new event at that time.</p>';
+        body = '<div class="cal-drop" data-cal-drop="' + calSelected + '">' + (dayItems.map(function (it) { return calRowHTML(it, true); }).join('') || '<p class="goals-footnote">Nothing on the calendar this day.</p>') + '</div>' +
+          '<h3 class="cal-agenda-title" style="margin-top:16px;">Day plan</h3>' +
+          '<p class="goals-footnote" style="margin:0 0 8px;">Work (Mon–Fri, 8–5) and timed events fill in by themselves. Drag a button onto a time, or just type in any slot.</p>' +
+          '<details class="routines-details" style="margin-bottom:12px;"><summary>Quick-add buttons</summary><div class="routines-body"><div id="quick-add-list"></div>' +
+          '<form id="quick-add-form" class="beauty-form"><input type="text" id="quick-add-title" placeholder="e.g. Meditate" maxlength="40"><input type="number" id="quick-add-hours" min="0.5" step="0.5" placeholder="Hours" style="flex:0 0 90px;"><button type="submit" class="ghost-btn">+ Add button</button></form></div></details>' +
+          '<div id="daily-schedule" class="daily-schedule"></div>';
       }
       var addPanel = '<section class="panel" id="cal-add-panel"><h3 class="cal-agenda-title">Add to ' + escapeHtml(selDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })) + '</h3>' +
-        hubAddForm('calevent', '<input type="text" name="title" placeholder="Add an event" maxlength="60"><input type="time" name="time" class="trip-amt" style="width:120px;">', '+ Add') + '</section>';
+        hubAddForm('calevent', '<input type="text" name="title" placeholder="Add an event" maxlength="60"><input type="time" name="time" class="trip-amt" style="width:120px;">', '+ Add') +
+        '<p class="goals-footnote" style="margin:8px 0 4px;">Repeats on (optional) — pick days to make it a repeating event:</p><div class="weekday-picker" id="calendar-event-weekday-picker"></div>' +
+        '<details class="routines-details" style="margin-top:10px;"><summary>Repeating events</summary><div class="routines-body"><div id="calendar-events-list"></div></div></details></section>';
       el.innerHTML = '<section class="panel"><div class="panel-head-row"><h2 style="font-size:16px;">' + escapeHtml(title) + '</h2>' + nav + '</div>' +
         viewBar + filterBar + body + '</section>' + addPanel;
+      renderCalendarFormWeekdayPicker(); renderCalendarEventsList();
+      if (calView === 'day') renderDailySchedule();
     }
+    /* ---- mood & energy: a one-tap daily check-in on the Today screen (state.mood[date] = { mood, energy }) ---- */
+    var MOOD_LABELS = ['Heavy', 'Low', 'Okay', 'Good', 'Great'];
+    function moodCardHTML() {
+      var m = state.mood[todayISO()] || {};
+      var moodBtns = MOOD_LABELS.map(function (l, i) {
+        return '<button type="button" class="mood-chip' + (m.mood === i + 1 ? ' is-on' : '') + '" data-action="mood-set" data-kind="mood" data-val="' + (i + 1) + '">' + l + '</button>';
+      }).join('');
+      var energyBtns = [1, 2, 3, 4, 5].map(function (n) {
+        return '<button type="button" class="mood-chip mood-num' + (m.energy === n ? ' is-on' : '') + '" data-action="mood-set" data-kind="energy" data-val="' + n + '">' + n + '</button>';
+      }).join('');
+      var week = '';
+      for (var i = 6; i >= 0; i--) {
+        var d = new Date(); d.setDate(d.getDate() - i);
+        var r = state.mood[isoFromDate(d)] || {};
+        week += '<div class="mood-day"><div class="mood-bar-wrap"><div class="mood-bar" style="height:' + (r.mood ? r.mood * 20 : 0) + '%"></div></div><span class="mood-en num">' + (r.energy || '·') + '</span><span class="mood-dl">' + escapeHtml(d.toLocaleDateString(undefined, { weekday: 'narrow' })) + '</span></div>';
+      }
+      return '<p class="goals-footnote" style="margin:0 0 6px;">Mood</p><div class="mood-row">' + moodBtns + '</div>' +
+        '<p class="goals-footnote" style="margin:10px 0 6px;">Energy</p><div class="mood-row">' + energyBtns + '</div>' +
+        '<div class="mood-week">' + week + '</div><p class="goals-footnote" style="margin:4px 0 0;">Bars are mood, numbers are energy. Tap again to clear.</p>';
+    }
+
+    /* ---- goals with dated steps (state.goalPlans); dated steps also show on the Calendar ---- */
+    function renderGoalPlans() {
+      var el = document.getElementById('goal-plans-root');
+      if (!el) return;
+      var today = todayISO();
+      var cards = state.goalPlans.map(function (g) {
+        var total = g.steps.length, done = g.steps.filter(function (s) { return s.done; }).length, pct = total ? Math.round(done / total * 100) : 0;
+        var steps = g.steps.map(function (s) {
+          var late = s.date && s.date < today && !s.done;
+          return '<div class="gp-step' + (s.done ? ' is-done' : '') + (late ? ' is-late' : '') + '"><button type="button" class="today-check" data-action="gp-toggle-step" data-gid="' + g.id + '" data-sid="' + s.id + '" aria-label="Mark step done">' + (s.done ? '✓' : '') + '</button>' +
+            '<span class="gp-step-text">' + escapeHtml(s.text) + '</span>' +
+            (s.date ? '<span class="goals-footnote" style="margin:0;">' + escapeHtml(parseLocalISO(s.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })) + (late ? ' · late' : '') + '</span>' : '') +
+            '<button type="button" class="trip-del" data-action="gp-del-step" data-gid="' + g.id + '" data-sid="' + s.id + '" aria-label="Remove step">×</button></div>';
+        }).join('');
+        return '<div class="gp-card' + (g.done ? ' is-done' : '') + '"><div class="gp-head"><span class="gp-title">' + escapeHtml(g.title) + '</span>' +
+          (g.due ? '<span class="goals-footnote" style="margin:0;">due ' + escapeHtml(parseLocalISO(g.due).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })) + '</span>' : '') +
+          '<button type="button" class="trip-del" data-action="gp-del-goal" data-id="' + g.id + '" aria-label="Delete goal">×</button></div>' +
+          '<div class="progress-bar-track"><div class="progress-bar-fill" style="width:' + pct + '%"></div></div>' +
+          '<p class="goals-footnote" style="margin:4px 0 8px;">' + (total ? done + ' of ' + total + ' steps' : 'No steps yet') + '</p>' + steps +
+          hubAddForm('goalstep', '<input type="hidden" name="gid" value="' + g.id + '"><input type="text" name="title" placeholder="Add a step" maxlength="80"><input type="date" name="date" class="trip-amt" aria-label="Step date (optional)">', '+ Step') + '</div>';
+      }).join('');
+      el.innerHTML = hubAddForm('goalplan', '<input type="text" name="title" placeholder="A goal, e.g. Run a 5K" maxlength="80"><input type="date" name="due" class="trip-amt" aria-label="Due date (optional)">', '+ New goal') +
+        (cards || '<p class="goals-footnote" style="margin-top:12px;">No goals yet. Add one above, then give it steps with dates.</p>');
+    }
+
+    /* ---- vision board: quote tiles and small photos ---- */
+    var VISION_TONES = ['#e8c9a0', '#e9c1bc', '#bdd3e0', '#cdc5e0', '#c5d9c5'];
+    function renderVision() {
+      var el = document.getElementById('vision-root');
+      if (!el) return;
+      var tiles = state.vision.map(function (v) {
+        var del = '<button type="button" class="vision-del" data-action="vision-del" data-id="' + v.id + '" aria-label="Remove">×</button>';
+        if (v.kind === 'image') return '<div class="vision-tile"><img src="' + attr(v.src) + '" alt="" loading="lazy">' + del + '</div>';
+        return '<div class="vision-tile is-quote" style="background:' + VISION_TONES[(v.tone || 0) % VISION_TONES.length] + ';"><span>' + escapeHtml(v.text) + '</span>' + del + '</div>';
+      }).join('');
+      el.innerHTML = hubAddForm('visionquote', '<input type="text" name="title" placeholder="Add words, e.g. Strong and calm" maxlength="90">', '+ Add words') +
+        '<div class="vision-add-row"><label class="ghost-btn" style="cursor:pointer;">Add a photo<input type="file" id="vision-file" accept="image/*" hidden></label>' +
+        hubAddForm('visionurl', '<input type="text" name="url" placeholder="or paste an image link">', '+ Add link') + '</div>' +
+        (tiles ? '<div class="vision-grid">' + tiles + '</div>' : '<p class="goals-footnote" style="margin-top:12px;">Nothing here yet. Add a photo or some words.</p>');
+    }
+
+    /* ---- fitness rhythm: last 8 weeks against your weekly goal ---- */
+    function renderRhythm() {
+      var el = document.getElementById('rhythm-root');
+      if (!el) return;
+      var goal = Math.max(1, Number(state.challenge && state.challenge.goal) || 3);
+      var sessions = mySessionsList(), cur = parseLocalISO(currentWeekStart()), weeks = [];
+      for (var k = 7; k >= 0; k--) {
+        var d = new Date(cur); d.setDate(d.getDate() - 7 * k);
+        var iso = isoFromDate(d);
+        weeks.push({ iso: iso, label: d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), n: challengeWeekCount(sessions, iso) });
+      }
+      var start = weeks[0].iso;
+      var real = sessions.filter(function (s) { return s.date >= start && (s.manualEntry || (s.exercises || []).some(hasAnyProgress)); });
+      if (!real.length) { el.innerHTML = '<p class="goals-footnote">Log a workout to see your rhythm.</p>'; return; }
+      var max = Math.max.apply(null, weeks.map(function (w) { return w.n; }).concat([goal]));
+      var hit = weeks.filter(function (w) { return w.n >= goal; }).length;
+      var best = Math.max.apply(null, weeks.map(function (w) { return w.n; }));
+      var total = weeks.reduce(function (s, w) { return s + w.n; }, 0);
+      var cols = weeks.map(function (w, i) {
+        return '<div class="rh-col"><span class="num rh-n">' + w.n + '</span><div class="rh-track"><div class="rh-bar' + (w.n >= goal ? ' is-hit' : '') + '" style="height:' + Math.round(w.n / max * 100) + '%"></div></div><span class="rh-l">' + (i === 7 ? 'now' : escapeHtml(w.label)) + '</span></div>';
+      }).join('');
+      var dayCounts = [0, 0, 0, 0, 0, 0, 0], seen = {}, mix = {};
+      real.forEach(function (s) {
+        if (!seen[s.date]) { seen[s.date] = 1; dayCounts[mondayIndex(parseLocalISO(s.date))]++; }
+        mix[s.routineName || 'Workout'] = (mix[s.routineName || 'Workout'] || 0) + 1;
+      });
+      var dmax = Math.max.apply(null, dayCounts);
+      var days = GOAL_DAY_LABELS.map(function (l, i) {
+        return '<div class="rh-col"><span class="num rh-n">' + dayCounts[i] + '</span><div class="rh-track rh-short"><div class="rh-bar" style="height:' + (dmax ? Math.round(dayCounts[i] / dmax * 100) : 0) + '%"></div></div><span class="rh-l">' + escapeHtml(l.charAt(0)) + '</span></div>';
+      }).join('');
+      var mixKeys = Object.keys(mix).sort(function (a, b) { return mix[b] - mix[a]; }), mmax = mix[mixKeys[0]];
+      var mixHTML = mixKeys.map(function (n) {
+        return '<div class="chal-row"><span class="chal-label">' + escapeHtml(n) + '</span><div class="progress-bar-track chal-track"><div class="progress-bar-fill" style="width:' + Math.round(mix[n] / mmax * 100) + '%"></div></div><span class="num chal-count">' + mix[n] + '</span></div>';
+      }).join('');
+      el.innerHTML = '<p class="goals-footnote" style="margin:0 0 6px;">Last 8 weeks · goal ' + goal + ' a week (dark bars hit it)</p><div class="rh-plot">' + cols + '</div>' +
+        '<div class="rh-stats"><div><strong class="num">' + hit + ' of 8</strong><span>weeks on goal</span></div><div><strong class="num">' + best + '</strong><span>best week</span></div><div><strong class="num">' + (total / 8).toFixed(1) + '</strong><span>a week on average</span></div></div>' +
+        '<p class="goals-footnote" style="margin:12px 0 6px;">Your usual days</p><div class="rh-plot rh-plot-short">' + days + '</div>' +
+        '<p class="goals-footnote" style="margin:12px 0 6px;">What you do most</p>' + mixHTML;
+    }
+
     function upcomingItems(days, limit) {
       var out = [];
       for (var i = 1; i <= days && out.length < limit; i++) {
@@ -14042,8 +14206,8 @@ Place this code in the empty space below. */
       var el = document.getElementById('daily-schedule');
       if (!el) return;
       renderQuickAddManager();
-      var dates = [todayISO(), isoDaysAgo(-1)];
-      var dayLabels = ['Today', 'Tomorrow'];
+      var dates = [calSelected || todayISO()];
+      var dayLabels = [(calSelected || todayISO()) === todayISO() ? 'Today' : 'Plan'];
       var slots = scheduleSlots();
       el.innerHTML = dates.map(function (dateIso, i) {
         var quickAdds = state.scheduleQuickAdds.map(function (q) {
@@ -14097,8 +14261,8 @@ Place this code in the empty space below. */
       // A one-off event whose date has already passed just clutters this list — the calendar grid
       // above still shows it for the record, but there's no reason to keep managing it here. Ongoing
       // items (no exact date — a repeat pattern or "every month") never get filtered out this way.
-      var upcoming = state.calendarEvents.filter(function (c) { return !c.date || c.date >= todayISO(); });
-      if (!upcoming.length) { el.innerHTML = '<p class="empty-note">Nothing added yet.</p>'; return; }
+      var upcoming = state.calendarEvents.filter(function (c) { return !c.date; });
+      if (!upcoming.length) { el.innerHTML = '<p class="empty-note">No repeating events.</p>'; return; }
       el.innerHTML = upcoming.map(function (c) {
         var whenLabel = c.date ? formatHeading(c.date) : (c.month ? monthReadLabel(c.month) : 'every month');
         return '<div class="bucket-item-row">' +
@@ -14211,6 +14375,9 @@ Place this code in the empty space below. */
       renderFinance();
       renderTravelBeauty();
       renderBucketList();
+      renderGoalPlans();
+      renderVision();
+      renderRhythm();
       renderQuarterCalendar();
       applyPageTabs();
       applyTheme();
@@ -14517,6 +14684,36 @@ Place this code in the empty space below. */
       } else if (action === 'travel-itinerary-day') {
         travelItineraryDay[btn.getAttribute('data-id')] = btn.getAttribute('data-date');
         renderTravel();
+
+      } else if (action === 'mood-set') {
+        var mdKey = todayISO(), mdKind = btn.getAttribute('data-kind'), mdVal = Number(btn.getAttribute('data-val'));
+        var mdRec = state.mood[mdKey] || (state.mood[mdKey] = {});
+        if (mdRec[mdKind] === mdVal) delete mdRec[mdKind]; else mdRec[mdKind] = mdVal;
+        if (mdRec.mood === undefined && mdRec.energy === undefined) delete state.mood[mdKey];
+        renderTodayScreen(); scheduleSave();
+
+      } else if (action === 'today-day') {
+        calSelected = btn.getAttribute('data-date'); calView = 'day';
+        try { localStorage.setItem('diaryCalView', 'day'); } catch (e) {}
+        state.activePage = 'calendar';
+        renderPageNav(); renderCalendarPage(); window.scrollTo(0, 0);
+
+      } else if (action === 'gp-toggle-step') {
+        var gpA = state.goalPlans.find(function (x) { return x.id === btn.getAttribute('data-gid'); });
+        var gpStep = gpA && gpA.steps.find(function (x) { return x.id === btn.getAttribute('data-sid'); });
+        if (gpStep) { gpStep.done = !gpStep.done; gpA.done = gpA.steps.length > 0 && gpA.steps.every(function (x) { return x.done; }); renderGoalPlans(); renderCalendarPage(); renderTodayScreen(); scheduleSave(); }
+
+      } else if (action === 'gp-del-step') {
+        var gpB = state.goalPlans.find(function (x) { return x.id === btn.getAttribute('data-gid'); });
+        if (gpB) { gpB.steps = gpB.steps.filter(function (x) { return x.id !== btn.getAttribute('data-sid'); }); gpB.done = gpB.steps.length > 0 && gpB.steps.every(function (x) { return x.done; }); renderGoalPlans(); renderCalendarPage(); renderTodayScreen(); scheduleSave(); }
+
+      } else if (action === 'gp-del-goal') {
+        state.goalPlans = state.goalPlans.filter(function (x) { return x.id !== btn.getAttribute('data-id'); });
+        renderGoalPlans(); renderCalendarPage(); renderTodayScreen(); scheduleSave();
+
+      } else if (action === 'vision-del') {
+        state.vision = state.vision.filter(function (x) { return x.id !== btn.getAttribute('data-id'); });
+        renderVision(); scheduleSave();
 
       } else if (action === 'today-go') {
         state.activePage = btn.getAttribute('data-page');
@@ -15348,6 +15545,27 @@ Place this code in the empty space below. */
       if (d && d.classList && d.classList.contains('trip-sec')) travelSecOpen[d.getAttribute('data-sec')] = d.open;
       if (d && d.open && d.querySelector && d.querySelector('#progress-list')) renderProgress();
     }, true);
+    document.body.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || t.id !== 'vision-file' || !t.files || !t.files[0]) return;
+      var file = t.files[0];
+      if (state.vision.filter(function (v) { return v.kind === 'image' && v.src.indexOf('data:') === 0; }).length >= 10) { showToast('Vision board photos are limited to 10 so syncing stays quick. Remove one first.'); t.value = ''; return; }
+      var fr = new FileReader();
+      fr.onload = function () {
+        var im = new Image();
+        im.onload = function () {
+          var sc = Math.min(1, 320 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.width * sc)); c.height = Math.max(1, Math.round(im.height * sc));
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          state.vision.push({ id: uid('v'), kind: 'image', src: c.toDataURL('image/jpeg', 0.62) });
+          renderVision(); scheduleSave();
+        };
+        im.onerror = function () { showToast("Couldn't read that image."); };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+      t.value = '';
+    });
     document.body.addEventListener('dragstart', function (e) {
       var r = e.target.closest && e.target.closest('[data-cal-drag]');
       if (!r) return;
@@ -15380,8 +15598,31 @@ Place this code in the empty space below. */
         var hEl = form.elements;
         var hTitle = hEl.title ? hEl.title.value.trim() : '';
         if (hk === 'calevent' && hTitle) {
-          state.calendarEvents.push({ id: uid('ce'), title: hTitle, date: calSelected || todayISO(), month: null, weekdays: [], startTime: hEl.time.value || null, durationMin: 60 });
+          var repeats = calendarFormWeekdays.slice();
+          state.calendarEvents.push({ id: uid('ce'), title: hTitle, date: repeats.length ? null : (calSelected || todayISO()), month: null, weekdays: repeats, startTime: hEl.time.value || null, durationMin: 60 });
+          calendarFormWeekdays = [];
           renderCalendarPage(); renderTodayScreen(); scheduleSave();
+          return;
+        }
+        if (hk === 'goalplan' && hTitle) {
+          state.goalPlans.push({ id: uid('gp'), title: hTitle, due: hEl.due.value || null, done: false, steps: [] });
+          renderGoalPlans(); renderCalendarPage(); scheduleSave();
+          return;
+        }
+        if (hk === 'goalstep' && hTitle) {
+          var gpS = state.goalPlans.find(function (x) { return x.id === hEl.gid.value; });
+          if (gpS) { gpS.steps.push({ id: uid('gs'), text: hTitle, date: hEl.date.value || null, done: false }); renderGoalPlans(); renderCalendarPage(); renderTodayScreen(); scheduleSave(); }
+          return;
+        }
+        if (hk === 'visionquote' && hTitle) {
+          state.vision.push({ id: uid('v'), kind: 'quote', text: hTitle, tone: state.vision.length % 5 });
+          renderVision(); scheduleSave();
+          return;
+        }
+        if (hk === 'visionurl' && hEl.url.value.trim()) {
+          var vUrl = hEl.url.value.trim();
+          if (/^https?:\/\//i.test(vUrl)) { state.vision.push({ id: uid('v'), kind: 'image', src: vUrl }); renderVision(); scheduleSave(); }
+          else showToast('Paste a link that starts with http:// or https://');
           return;
         }
         if (hk === 'food' && hTitle) {
