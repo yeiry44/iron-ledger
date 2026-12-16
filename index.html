@@ -547,6 +547,16 @@
   .cal-agenda-row{ display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:13.5px; color:var(--ink); }
   .cal-agenda-row.is-planned{ color:var(--ink-dim); }
   .cal-agenda-time{ width:70px; flex:none; font-size:11.5px; color:var(--ink-dim); }
+  .cal-weekday{ border:1px solid var(--line); border-radius:12px; padding:8px 12px; margin-bottom:8px; background:var(--surface); }
+  .cal-weekday.is-selected{ border-color:var(--ink); }
+  .cal-weekday-head{ display:flex; align-items:center; gap:8px; }
+  .cal-weekday-name{ background:none; border:0; padding:0; font:inherit; font-weight:600; color:var(--ink); cursor:pointer; }
+  .cal-pill{ background:var(--ink); color:var(--surface); border-radius:999px; font-size:10.5px; font-weight:600; padding:2px 8px; }
+  .cal-slot{ display:flex; gap:10px; align-items:flex-start; min-height:38px; padding:6px 0; border-top:1px solid var(--line); cursor:pointer; }
+  .cal-slot-items{ flex:1; min-width:0; }
+  .cal-slot-items .cal-agenda-row{ border-bottom:0; padding:3px 0; }
+  .cal-drop.is-over{ outline:2px dashed var(--accent); outline-offset:1px; }
+  [data-cal-drag]{ cursor:grab; }
   .today-hero h2{ font-family:var(--font-display, serif); font-style:italic; font-size:26px; margin:0; color:var(--ink); }
   .today-hero p{ margin:2px 0 14px; color:var(--ink-dim); font-size:13px; }
   .today-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
@@ -11940,7 +11950,7 @@ Place this code in the empty space below. */
     }
     /* ---- one calendar for everything: events, trips, workouts (done + scheduled), your sister's workouts,
        bucket-list items, and a shaded habit score per day. Tap a day for its agenda. ---- */
-    var calMonthOffset = 0, calSelected = null;
+    var calSelected = null;
     var CAL_FILTERS = [['events', 'Events'], ['trips', 'Trips'], ['workouts', 'Workouts'], ['sister', 'Sister'], ['habits', 'Habits']];
     var calFilters = { events: true, trips: true, workouts: true, sister: true, habits: true };
     try { var savedCal = JSON.parse(localStorage.getItem('diaryCalFilters') || 'null'); if (savedCal) calFilters = Object.assign(calFilters, savedCal); } catch (e) {}
@@ -11979,46 +11989,103 @@ Place this code in the empty space below. */
       var p = hhmm.split(':'), h = Number(p[0]);
       return ((h % 12) || 12) + ':' + p[1] + ' ' + (h < 12 ? 'AM' : 'PM');
     }
+    var calView = 'month';
+    try { var savedView = localStorage.getItem('diaryCalView'); if (savedView === 'day' || savedView === 'week' || savedView === 'month') calView = savedView; } catch (e) {}
+    function calShift(dir) {
+      var d = parseLocalISO(calSelected || todayISO());
+      if (calView === 'month') {
+        var keep = d.getDate();
+        d = new Date(d.getFullYear(), d.getMonth() + dir, 1);
+        d.setDate(Math.min(keep, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+      } else d.setDate(d.getDate() + dir * (calView === 'week' ? 7 : 1));
+      calSelected = isoFromDate(d);
+    }
+    function calVisible(iso) { return calItemsFor(iso).filter(function (it) { return calFilters[it.type]; }); }
+    function calRowHTML(it, withTime) {
+      var drag = it.removable ? ' draggable="true" data-cal-drag="' + it.id + '"' : '';
+      return '<div class="cal-agenda-row' + (it.planned || it.status === 'visited' ? ' is-planned' : '') + '"' + drag + '>' +
+        (withTime ? '<span class="cal-agenda-time num">' + escapeHtml(calTimeLabel(it.time)) + '</span>' : '') +
+        '<span>' + it.icon + ' ' + escapeHtml(it.label) + (!withTime && it.time ? ' <span class="goals-footnote" style="margin:0;">' + escapeHtml(calTimeLabel(it.time)) + '</span>' : '') + '</span>' +
+        (it.repeats ? '<span class="goals-footnote" style="margin:0;">repeats</span>' : '') +
+        (it.removable ? '<button type="button" class="trip-del" data-action="cal-del-event" data-id="' + it.id + '" aria-label="Remove">×</button>' : '') + '</div>';
+    }
     function renderCalendarPage() {
       var el = document.getElementById('cal-root');
       if (!el) return;
       var now = new Date(); now.setHours(0, 0, 0, 0);
-      var first = new Date(now.getFullYear(), now.getMonth() + calMonthOffset, 1);
-      var lastDay = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
       if (!calSelected) calSelected = todayISO();
+      var selDate = parseLocalISO(calSelected);
+      var first = new Date(selDate.getFullYear(), selDate.getMonth(), 1);
+      var lastDay = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+      var weekStart = new Date(selDate); weekStart.setDate(weekStart.getDate() - mondayIndex(selDate));
+      var weekEnd = new Date(weekStart); weekEnd.setDate(weekEnd.getDate() + 6);
+      var short = { month: 'short', day: 'numeric' };
+      var title = calView === 'month' ? first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+        : (calView === 'week' ? weekStart.toLocaleDateString(undefined, short) + ' – ' + weekEnd.toLocaleDateString(undefined, short)
+          : selDate.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }));
+      var viewBar = '<div class="shelf-tabs">' + [['day', 'Day'], ['week', 'Week'], ['month', 'Month']].map(function (v) {
+        return '<button type="button" class="shelf-tab' + (calView === v[0] ? ' is-active' : '') + '" data-action="cal-view" data-view="' + v[0] + '">' + v[1] + '</button>';
+      }).join('') + '</div>';
       var filterBar = '<div class="shelf-tabs">' + CAL_FILTERS.map(function (f) {
         return '<button type="button" class="shelf-tab' + (calFilters[f[0]] ? ' is-active' : '') + '" data-action="cal-filter" data-filter="' + f[0] + '">' + f[1] + '</button>';
       }).join('') + '</div>';
-      var cells = GOAL_DAY_LABELS.map(function (l) { return '<span class="gm-head">' + l.charAt(0) + '</span>'; }).join('');
-      for (var b = 0; b < mondayIndex(first); b++) cells += '<span></span>';
-      for (var n = 1; n <= lastDay; n++) {
-        var d = new Date(first.getFullYear(), first.getMonth(), n), iso = isoFromDate(d);
-        var items = calItemsFor(iso).filter(function (it) { return calFilters[it.type]; });
-        var dots = '', hasTrip = false;
-        var seen = {};
-        items.forEach(function (it) {
-          if (it.type === 'trips') { hasTrip = true; return; }
-          var key = it.type + (it.planned ? '-p' : '');
-          if (seen[key]) return; seen[key] = 1;
-          dots += '<i class="cal-dot cal-' + it.type + (it.planned ? ' is-planned' : '') + '"></i>';
-        });
-        var style = '';
-        if (calFilters.habits && d <= now) { var st = habitDayStats(d); if (st.hasData && st.applicable) style = ' style="--p:' + Math.round(st.pct * 100) + '%"'; }
-        cells += '<button type="button" class="cal-cell' + (style ? ' has-habit' : '') + (iso === todayISO() ? ' is-today' : '') + (iso === calSelected ? ' is-selected' : '') + (hasTrip ? ' has-trip' : '') + '" data-action="cal-select" data-date="' + iso + '"' + style + '><span>' + n + '</span><span class="cal-dots">' + dots + '</span></button>';
+      var nav = '<div class="goals-week-nav"><button type="button" class="week-nav-btn" data-action="cal-prev" aria-label="Previous">‹</button><button type="button" class="week-nav-btn" data-action="cal-today" aria-label="Today" style="width:auto;padding:0 10px;font-size:11px;">Today</button><button type="button" class="week-nav-btn" data-action="cal-next" aria-label="Next">›</button></div>';
+      var body = '';
+      if (calView === 'month') {
+        var cells = GOAL_DAY_LABELS.map(function (l) { return '<span class="gm-head">' + l.charAt(0) + '</span>'; }).join('');
+        for (var b = 0; b < mondayIndex(first); b++) cells += '<span></span>';
+        for (var n = 1; n <= lastDay; n++) {
+          var d = new Date(first.getFullYear(), first.getMonth(), n), iso = isoFromDate(d);
+          var dots = '', hasTrip = false, seen = {};
+          calVisible(iso).forEach(function (it) {
+            if (it.type === 'trips') { hasTrip = true; return; }
+            var key = it.type + (it.planned ? '-p' : '');
+            if (seen[key]) return; seen[key] = 1;
+            dots += '<i class="cal-dot cal-' + it.type + (it.planned ? ' is-planned' : '') + '"></i>';
+          });
+          var style = '';
+          if (calFilters.habits && d <= now) { var st = habitDayStats(d); if (st.hasData && st.applicable) style = ' style="--p:' + Math.round(st.pct * 100) + '%"'; }
+          cells += '<button type="button" class="cal-cell cal-drop' + (style ? ' has-habit' : '') + (iso === todayISO() ? ' is-today' : '') + (iso === calSelected ? ' is-selected' : '') + (hasTrip ? ' has-trip' : '') + '" data-action="cal-select" data-date="' + iso + '" data-cal-drop="' + iso + '"' + style + '><span>' + n + '</span><span class="cal-dots">' + dots + '</span></button>';
+        }
+        var legend = '<p class="goals-footnote" style="margin:10px 0 0;"><i class="cal-dot cal-events"></i> events &nbsp; <i class="cal-dot cal-workouts"></i> workout &nbsp; <i class="cal-dot cal-workouts is-planned"></i> scheduled &nbsp; <i class="cal-dot cal-sister"></i> sister &nbsp; green outline = trip &nbsp; shading = habits done</p>';
+        var agenda = calVisible(calSelected);
+        body = '<div class="gm-grid">' + cells + '</div>' + legend + '</section>' +
+          '<section class="panel"><h3 class="cal-agenda-title">' + escapeHtml(selDate.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })) + '</h3>' +
+          (agenda.map(function (it) { return calRowHTML(it, true); }).join('') || '<p class="goals-footnote">Nothing on this day.</p>');
+      } else if (calView === 'week') {
+        var total = 0, todayCount = 0, cards = '';
+        for (var i = 0; i < 7; i++) {
+          var wd = new Date(weekStart); wd.setDate(wd.getDate() + i);
+          var wiso = isoFromDate(wd), its = calVisible(wiso);
+          total += its.length; if (wiso === todayISO()) todayCount = its.length;
+          cards += '<div class="cal-weekday cal-drop' + (wiso === calSelected ? ' is-selected' : '') + '" data-cal-drop="' + wiso + '">' +
+            '<div class="cal-weekday-head"><button type="button" class="cal-weekday-name" data-action="cal-select" data-date="' + wiso + '">' + escapeHtml(wd.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' })) + '</button>' +
+            (wiso === todayISO() ? '<span class="cal-pill">today</span>' : '') + (its.length ? '' : '<span class="goals-footnote" style="margin:0;">free</span>') +
+            '<button type="button" class="week-nav-btn" style="margin-left:auto;" data-action="cal-add-day" data-date="' + wiso + '" aria-label="Add event">+</button></div>' +
+            its.map(function (it) { return calRowHTML(it, false); }).join('') + '</div>';
+        }
+        body = '<p class="goals-footnote" style="margin:0 0 8px;">' + total + ' item' + (total === 1 ? '' : 's') + ' this week · ' + todayCount + ' today</p>' + cards + '<p class="goals-footnote" style="margin:8px 0 0;">Drag your own events between days.</p>';
+      } else {
+        var dayItems = calVisible(calSelected);
+        var untimed = dayItems.filter(function (it) { return !it.time; });
+        var rows = '<div class="cal-slot cal-drop" data-cal-drop="' + calSelected + '"><span class="cal-agenda-time num">All day</span><div class="cal-slot-items">' +
+          (untimed.map(function (it) { return calRowHTML(it, false); }).join('') || '<span class="goals-footnote" style="margin:0;">Nothing all-day.</span>') + '</div></div>';
+        for (var h = 7; h <= 21; h++) {
+          var hh = (h < 10 ? '0' : '') + h + ':00';
+          var inHour = dayItems.filter(function (it) {
+            if (!it.time) return false;
+            var hr = Math.max(7, Math.min(21, parseInt(it.time.slice(0, 2), 10)));
+            return hr === h;
+          });
+          rows += '<div class="cal-slot cal-drop" data-action="cal-slot" data-hour="' + hh + '" data-cal-drop="' + calSelected + '"><span class="cal-agenda-time num">' + calTimeLabel(hh) + '</span><div class="cal-slot-items">' +
+            inHour.map(function (it) { return calRowHTML(it, false); }).join('') + '</div></div>';
+        }
+        body = rows + '<p class="goals-footnote" style="margin:8px 0 0;">Tap a time slot to start a new event at that time.</p>';
       }
-      var agenda = calItemsFor(calSelected).filter(function (it) { return calFilters[it.type]; });
-      var selDate = parseLocalISO(calSelected);
-      var agendaHTML = '<h3 class="cal-agenda-title">' + escapeHtml(selDate.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })) + '</h3>' +
-        (agenda.map(function (it) {
-          return '<div class="cal-agenda-row' + (it.planned ? ' is-planned' : '') + (it.status === 'visited' ? ' is-planned' : '') + '"><span class="cal-agenda-time num">' + escapeHtml(calTimeLabel(it.time)) + '</span><span>' + it.icon + ' ' + escapeHtml(it.label) + '</span>' +
-            (it.repeats ? "<span class=\"goals-footnote\" style=\"margin:0;\">repeats</span>" : "") + (it.removable ? '<button type="button" class="trip-del" data-action="cal-del-event" data-id="' + it.id + '" aria-label="Remove">×</button>' : '') + '</div>';
-        }).join('') || '<p class="goals-footnote">Nothing on this day.</p>') +
-        hubAddForm('calevent', '<input type="text" name="title" placeholder="Add an event" maxlength="60"><input type="time" name="time" class="trip-amt" style="width:120px;">', '+ Add');
-      var legend = '<p class="goals-footnote" style="margin:10px 0 0;"><i class="cal-dot cal-events"></i> events &nbsp; <i class="cal-dot cal-workouts"></i> workout &nbsp; <i class="cal-dot cal-workouts is-planned"></i> scheduled &nbsp; <i class="cal-dot cal-sister"></i> sister &nbsp; green outline = trip &nbsp; shading = habits done</p>';
-      el.innerHTML = '<section class="panel"><div class="panel-head-row"><h2 style="font-size:16px;">🗓 ' + escapeHtml(first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })) + '</h2>' +
-        '<div class="goals-week-nav"><button type="button" class="week-nav-btn" data-action="cal-prev" aria-label="Previous month">‹</button><button type="button" class="week-nav-btn" data-action="cal-today" aria-label="This month" style="width:auto;padding:0 10px;font-size:11px;">Today</button><button type="button" class="week-nav-btn" data-action="cal-next" aria-label="Next month">›</button></div></div>' +
-        filterBar + '<div class="gm-grid">' + cells + '</div>' + legend + '</section>' +
-        '<section class="panel">' + agendaHTML + '</section>';
+      var addPanel = '<section class="panel" id="cal-add-panel"><h3 class="cal-agenda-title">Add to ' + escapeHtml(selDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })) + '</h3>' +
+        hubAddForm('calevent', '<input type="text" name="title" placeholder="Add an event" maxlength="60"><input type="time" name="time" class="trip-amt" style="width:120px;">', '+ Add') + '</section>';
+      el.innerHTML = '<section class="panel"><div class="panel-head-row"><h2 style="font-size:16px;">🗓 ' + escapeHtml(title) + '</h2>' + nav + '</div>' +
+        viewBar + filterBar + body + '</section>' + addPanel;
     }
     function upcomingItems(days, limit) {
       var out = [];
@@ -14467,13 +14534,25 @@ Place this code in the empty space below. */
         calSelected = btn.getAttribute('data-date'); renderCalendarPage();
 
       } else if (action === 'cal-prev') {
-        calMonthOffset--; renderCalendarPage();
+        calShift(-1); renderCalendarPage();
 
       } else if (action === 'cal-next') {
-        calMonthOffset++; renderCalendarPage();
+        calShift(1); renderCalendarPage();
 
       } else if (action === 'cal-today') {
-        calMonthOffset = 0; calSelected = todayISO(); renderCalendarPage();
+        calSelected = todayISO(); renderCalendarPage();
+
+      } else if (action === 'cal-view') {
+        calView = btn.getAttribute('data-view');
+        try { localStorage.setItem('diaryCalView', calView); } catch (e) {}
+        renderCalendarPage();
+
+      } else if (action === 'cal-add-day' || action === 'cal-slot') {
+        if (action === 'cal-add-day') calSelected = btn.getAttribute('data-date');
+        var slotHour = action === 'cal-slot' ? btn.getAttribute('data-hour') : '';
+        renderCalendarPage();
+        var cf = document.querySelector('#cal-root form[data-hub-form="calevent"]');
+        if (cf) { if (slotHour) cf.elements.time.value = slotHour; cf.elements.title.focus(); cf.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 
       } else if (action === 'cal-filter') {
         var cfKey = btn.getAttribute('data-filter'); calFilters[cfKey] = !calFilters[cfKey];
@@ -15246,6 +15325,30 @@ Place this code in the empty space below. */
       if (d && d.classList && d.classList.contains('trip-sec')) travelSecOpen[d.getAttribute('data-sec')] = d.open;
       if (d && d.open && d.querySelector && d.querySelector('#progress-list')) renderProgress();
     }, true);
+    document.body.addEventListener('dragstart', function (e) {
+      var r = e.target.closest && e.target.closest('[data-cal-drag]');
+      if (!r) return;
+      try { e.dataTransfer.setData('text/plain', r.getAttribute('data-cal-drag')); e.dataTransfer.effectAllowed = 'move'; } catch (x) {}
+    });
+    document.body.addEventListener('dragover', function (e) {
+      var t = e.target.closest && e.target.closest('[data-cal-drop]');
+      if (!t) return;
+      e.preventDefault(); t.classList.add('is-over');
+    });
+    document.body.addEventListener('dragleave', function (e) {
+      var t = e.target.closest && e.target.closest('[data-cal-drop]');
+      if (t) t.classList.remove('is-over');
+    });
+    document.body.addEventListener('drop', function (e) {
+      var t = e.target.closest && e.target.closest('[data-cal-drop]');
+      if (!t) return;
+      e.preventDefault(); t.classList.remove('is-over');
+      var id = ''; try { id = e.dataTransfer.getData('text/plain'); } catch (x) {}
+      var ev = state.calendarEvents.filter(function (c) { return c.id === id && c.date; })[0];
+      if (!ev) return;
+      ev.date = t.getAttribute('data-cal-drop');
+      renderCalendarPage(); renderTodayScreen(); scheduleSave();
+    });
     document.body.addEventListener('submit', function (e) {
       var form = e.target;
       if (form && form.hasAttribute && form.hasAttribute('data-hub-form')) {
