@@ -908,6 +908,14 @@
   .cal-modal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
   .cal-modal-card .trip-add-form input[type=text]{ min-width:0; }
   .cal-plus{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  form[data-popup-src]{ display:none !important; }
+  .add-open-btn{ margin:2px 0 10px; }
+  .form-modal-card form{ display:flex !important; flex-direction:column; gap:10px; margin:0 !important; }
+  .form-modal-card form input:not([type="hidden"]):not([type="checkbox"]), .form-modal-card form select, .form-modal-card form textarea{ width:100%; flex:none !important; min-width:0 !important; max-width:none !important; font-size:14px; padding:9px 12px; border:1px solid var(--line); border-radius:12px; background:var(--surface-2); color:var(--ink); }
+  .form-modal-card form button[type="submit"]{ background:var(--accent); color:var(--accent-ink); border:0; border-radius:999px; padding:11px 20px; font-family:var(--font-body); font-weight:600; font-size:14px; cursor:pointer; align-self:flex-end; }
+  .form-modal-foot{ margin-top:10px; display:flex; justify-content:flex-start; }
+  .popup-field{ display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--ink-dim); }
+  .popup-field span{ font-weight:600; }
 </style>
 </head>
 <body>
@@ -10230,6 +10238,7 @@ Place this code in the empty space below. */
     </div>
   </div>
 
+  <div id="form-modal" class="cal-modal" hidden role="dialog" aria-modal="true"></div>
   <div id="cal-modal" class="cal-modal" hidden role="dialog" aria-modal="true" aria-label="Add to calendar"></div>
 
   <div id="rest-timer" class="rest-timer" hidden="" role="status" aria-live="polite">
@@ -12266,6 +12275,96 @@ Place this code in the empty space below. */
     }
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCalModal(); });
     document.addEventListener('click', function (e) { if (e.target && e.target.id === 'cal-modal') closeCalModal(); });
+    /* ---- pop-up add forms: every "add something" form opens in a pop-up and only saves when you press Save ---- */
+    var FORM_LABELS = { habit: 'Add habit', food: 'Log food', goalstep: 'Add step', goalplan: 'New goal', note: 'Add quote or note', look: 'New look' };
+    var FORM_ID_LABELS = { 'measure-form': 'Log measurements', 'past-workout-form': 'Log a past workout', 'pantry-form': 'Add to fridge', 'grocery-form': 'Add grocery item', 'travel-form': 'Add to wishlist', 'beauty-form': 'Add a product', 'book-form': 'Add a book', 'bucket-form': 'Add to bucket list', 'quick-add-form': 'Add quick-add button' };
+    var TRIP_LIST_LABELS = { packingList: 'Add to packing list', bookingItems: 'Add to booking checklist', spending: 'Add trip expense', flights: 'Add flight or stay' };
+    var formModal = { form: null, holder: null, btn: null, btnText: '', custom: false };
+    function formLabelFor(form) {
+      var hk = form.getAttribute('data-hub-form');
+      if (hk && FORM_LABELS[hk]) return FORM_LABELS[hk];
+      if (FORM_ID_LABELS[form.id]) return FORM_ID_LABELS[form.id];
+      if (form.hasAttribute('data-trip-form')) return TRIP_LIST_LABELS[form.getAttribute('data-list')] || 'Add to this list';
+      var sb = form.querySelector('button[type="submit"]'), t = sb ? sb.textContent.replace(/^\+\s*/, '').trim() : '';
+      return (t && t !== 'Save') ? t : 'Add';
+    }
+    function popupifyForm(form) {
+      if (!form || form.__popup || form.hasAttribute('data-no-popup') || form.closest('#form-modal, #cal-modal')) return;
+      form.__popup = true; form.__label = formLabelFor(form);
+      var trig = document.createElement('button');
+      trig.type = 'button'; trig.className = 'ghost-btn add-open-btn'; trig.setAttribute('data-action', 'open-form'); trig.textContent = '+ ' + form.__label;
+      form.parentNode.insertBefore(trig, form);
+      form.setAttribute('data-popup-src', '1');
+    }
+    function popupifyAll() { document.querySelectorAll('form').forEach(popupifyForm); }
+    function mountFormModal(form, label, custom) {
+      var modal = document.getElementById('form-modal');
+      if (!modal) return;
+      if (formModal.form) closeFormModal();
+      var holder = null;
+      if (form.parentNode) { holder = document.createComment('form-holder'); form.parentNode.insertBefore(holder, form); }
+      var sb = form.querySelector('button[type="submit"]');
+      formModal = { form: form, holder: holder, btn: sb, btnText: sb ? sb.textContent : '', custom: !!custom };
+      if (sb) { sb.textContent = 'Save'; sb.classList.add('form-save'); }
+      form.removeAttribute('data-popup-src');
+      modal.innerHTML = '<div class="cal-modal-card form-modal-card"><div class="cal-modal-head"><h3 class="cal-agenda-title" style="margin:0;"></h3><button type="button" class="trip-del" data-action="form-modal-close" aria-label="Close">×</button></div><div class="form-modal-body"></div><div class="form-modal-foot"><button type="button" class="ghost-btn" data-action="form-modal-close">Cancel</button></div></div>';
+      modal.querySelector('h3').textContent = label;
+      modal.querySelector('.form-modal-body').appendChild(form);
+      modal.hidden = false;
+      var first = form.querySelector('input:not([type="hidden"]):not([type="date"]), select, textarea, input[type="date"]'); if (first) first.focus();
+    }
+    function closeFormModal() {
+      var modal = document.getElementById('form-modal');
+      if (formModal.form) {
+        var f = formModal.form;
+        if (formModal.btn) { formModal.btn.textContent = formModal.btnText; formModal.btn.classList.remove('form-save'); }
+        if (formModal.holder && formModal.holder.parentNode) { formModal.holder.parentNode.insertBefore(f, formModal.holder); f.setAttribute('data-popup-src', '1'); }
+        if (formModal.holder) formModal.holder.remove();
+      }
+      formModal = { form: null, holder: null, btn: null, btnText: '', custom: false };
+      if (modal) { modal.hidden = true; modal.innerHTML = ''; }
+    }
+    // a pop-up for things that used to add an empty row: ask for the details, add only when Save is pressed
+    function openAddPopup(title, fields, onSave) {
+      var form = document.createElement('form');
+      form.className = 'popup-form'; form.setAttribute('data-no-popup', '1');
+      form.innerHTML = fields.map(function (f) {
+        var input = f.options
+          ? '<select name="' + f.name + '">' + f.options.map(function (o) { return '<option' + (o === f.value ? ' selected' : '') + '>' + escapeHtml(o) + '</option>'; }).join('') + '</select>'
+          : '<input name="' + f.name + '" type="' + (f.type || 'text') + '"' + (f.type === 'number' ? ' step="any" inputmode="decimal" min="0"' : ' maxlength="80"') + (f.value !== undefined ? ' value="' + attr(String(f.value)) + '"' : '') + (f.placeholder ? ' placeholder="' + attr(f.placeholder) + '"' : '') + '>';
+        return '<label class="popup-field"><span>' + escapeHtml(f.label) + '</span>' + input + '</label>';
+      }).join('') + '<button type="submit">Save</button>';
+      form.addEventListener('submit', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var v = {};
+        fields.forEach(function (f) { v[f.name] = form.elements[f.name].value.trim(); });
+        if (!v[fields[0].name]) { showToast('Fill in the ' + fields[0].label.toLowerCase() + ' first, then press Save.'); return; }
+        onSave(v); closeFormModal();
+      });
+      mountFormModal(form, title, true);
+    }
+    function numOrNull(s) { return s === '' || s === undefined || isNaN(Number(s)) ? null : Number(s); }
+    // after a pop-up form is submitted, close it only if something was actually saved
+    document.addEventListener('submit', function (e) {
+      if (!formModal.form || e.target !== formModal.form || formModal.custom) return;
+      var before = JSON.stringify(state);
+      setTimeout(function () {
+        if (!formModal.form) return;
+        if (JSON.stringify(state) !== before) closeFormModal();
+        else showToast('Fill in the details, then press Save.');
+      }, 0);
+    }, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeFormModal(); });
+    document.addEventListener('click', function (e) { if (e.target && e.target.id === 'form-modal') closeFormModal(); });
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        m.addedNodes.forEach(function (n) {
+          if (n.nodeType !== 1) return;
+          if (n.tagName === 'FORM') popupifyForm(n); else if (n.querySelectorAll) n.querySelectorAll('form').forEach(popupifyForm);
+        });
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+
     function upcomingItems(days, limit) {
       var out = [];
       for (var i = 1; i <= days && out.length < limit; i++) {
@@ -14508,11 +14607,11 @@ Place this code in the empty space below. */
         renderAll(); scheduleSave();
 
       } else if (action === 'new-routine') {
-        var r = { id: uid('r'), name: 'New Routine', exercises: [] };
-        state.routines.push(r);
-        document.getElementById('routines-details').open = true;
-        pendingFocus = 'routine-name-' + r.id;
-        renderAll(); scheduleSave();
+        openAddPopup('New routine', [{ name: 'name', label: 'Routine name', placeholder: 'e.g. Push, Pull, Legs' }], function (v) {
+          state.routines.push({ id: uid('r'), name: v.name, exercises: [] });
+          document.getElementById('routines-details').open = true;
+          renderAll(); scheduleSave();
+        });
 
       } else if (action === 'delete-routine') {
         var rid = btn.getAttribute('data-routine');
@@ -14534,10 +14633,11 @@ Place this code in the empty space below. */
       } else if (action === 'add-exercise') {
         var routine = getRoutine(btn.getAttribute('data-routine'));
         if (routine) {
-          var newEx = { id: uid('x'), name: '', type: 'strength', targetSets: 3, targetReps: '8' };
-          routine.exercises.push(newEx);
-          pendingFocus = 'ex-name-' + newEx.id;
-          renderAll(); scheduleSave();
+          openAddPopup('Add exercise', [{ name: 'name', label: 'Exercise' }, { name: 'type', label: 'Type', options: ['Strength', 'Cardio'] }, { name: 'sets', label: 'Sets (or minutes for cardio)', type: 'number', value: 3 }, { name: 'reps', label: 'Reps (strength only)', value: '8' }], function (v) {
+            var cardio = v.type === 'Cardio';
+            routine.exercises.push(cardio ? { id: uid('x'), name: v.name, type: 'cardio', targetDuration: numOrNull(v.sets), targetDistance: '' } : { id: uid('x'), name: v.name, type: 'strength', targetSets: numOrNull(v.sets) || 3, targetReps: v.reps || '8' });
+            renderAll(); scheduleSave();
+          });
         }
 
       } else if (action === 'remove-exercise') {
@@ -14760,6 +14860,13 @@ Place this code in the empty space below. */
       } else if (action === 'cal-close-add') {
         closeCalModal();
 
+      } else if (action === 'open-form') {
+        var ofForm = btn.nextElementSibling;
+        if (ofForm && ofForm.tagName === 'FORM') mountFormModal(ofForm, ofForm.__label || 'Add', false);
+
+      } else if (action === 'form-modal-close') {
+        closeFormModal();
+
       } else if (action === 'cal-filter') {
         var cfKey = btn.getAttribute('data-filter'); calFilters[cfKey] = !calFilters[cfKey];
         try { localStorage.setItem('diaryCalFilters', JSON.stringify(calFilters)); } catch (e) {}
@@ -14840,32 +14947,40 @@ Place this code in the empty space below. */
         showToast('New week planned.' + (syncMsgParts.length ? ' Grocery list updated — ' + syncMsgParts.join(', ') + (syncResult.skippedFromPantry ? ' (' + syncResult.skippedFromPantry + ' already in your fridge)' : '') + '.' : ''));
 
       } else if (action === 'fin-add-debt') {
-        state.finance.debts.push({ id: uid('d'), name: '', balance: null, minPayment: null, apr: null });
-        renderFinance(); scheduleSave();
+        openAddPopup('Add debt', [{ name: 'name', label: 'Name' }, { name: 'balance', label: 'Balance ($)', type: 'number' }, { name: 'minPayment', label: 'Minimum payment ($)', type: 'number' }, { name: 'apr', label: 'APR (%)', type: 'number' }], function (v) {
+          state.finance.debts.push({ id: uid('d'), name: v.name, balance: numOrNull(v.balance), minPayment: numOrNull(v.minPayment), apr: numOrNull(v.apr) });
+          renderFinance(); scheduleSave();
+        });
 
       } else if (action === 'fin-remove-debt') {
         var didx = state.finance.debts.findIndex(function (d) { return d.id === btn.getAttribute('data-id'); });
         if (didx > -1) { state.finance.debts.splice(didx, 1); renderFinance(); scheduleSave(); }
 
       } else if (action === 'fin-add-expense') {
-        state.finance.expenses.push({ id: uid('e'), name: '', amount: null });
-        renderFinance(); scheduleSave();
+        openAddPopup('Add expense', [{ name: 'name', label: 'Name' }, { name: 'amount', label: 'Amount per month ($)', type: 'number' }], function (v) {
+          state.finance.expenses.push({ id: uid('e'), name: v.name, amount: numOrNull(v.amount) });
+          renderFinance(); scheduleSave();
+        });
 
       } else if (action === 'fin-remove-expense') {
         var eidx = state.finance.expenses.findIndex(function (x) { return x.id === btn.getAttribute('data-id'); });
         if (eidx > -1) { state.finance.expenses.splice(eidx, 1); renderFinance(); scheduleSave(); }
 
       } else if (action === 'fin-add-trip') {
-        state.finance.trips.push({ id: uid('t'), name: '', cost: null });
-        renderFinance(); scheduleSave();
+        openAddPopup('Add trip', [{ name: 'name', label: 'Trip' }, { name: 'cost', label: 'Cost ($)', type: 'number' }], function (v) {
+          state.finance.trips.push({ id: uid('t'), name: v.name, cost: numOrNull(v.cost) });
+          renderFinance(); scheduleSave();
+        });
 
       } else if (action === 'fin-remove-trip') {
         var tidx = state.finance.trips.findIndex(function (x) { return x.id === btn.getAttribute('data-id'); });
         if (tidx > -1) { state.finance.trips.splice(tidx, 1); renderFinance(); scheduleSave(); }
 
       } else if (action === 'fin-add-savings-goal') {
-        state.finance.savingsGoals.push({ id: uid('sg'), name: '', target: null, deadline: null, saved: null });
-        renderFinance(); scheduleSave();
+        openAddPopup('Add savings goal', [{ name: 'name', label: 'Goal' }, { name: 'target', label: 'Target ($)', type: 'number' }, { name: 'deadline', label: 'Deadline (optional)', type: 'date' }], function (v) {
+          state.finance.savingsGoals.push({ id: uid('sg'), name: v.name, target: numOrNull(v.target), deadline: v.deadline || null, saved: null });
+          renderFinance(); renderTravel(); scheduleSave();
+        });
 
       } else if (action === 'fin-remove-savings-goal') {
         var gidx2 = state.finance.savingsGoals.findIndex(function (x) { return x.id === btn.getAttribute('data-id'); });
@@ -14907,7 +15022,7 @@ Place this code in the empty space below. */
 
       } else if (action === 'look-add-item') {
         var laLook = state.beautyLooks.find(function (x) { return x.id === btn.getAttribute('data-look'); });
-        if (laLook) { laLook.items.push({ id: uid('li'), area: 'Face', product: '' }); renderBeautyLooks(); scheduleSave(); }
+        if (laLook) openAddPopup('Add product to this look', [{ name: 'product', label: 'Product' }, { name: 'area', label: 'Area', options: LOOK_AREAS }], function (v) { laLook.items.push({ id: uid('li'), area: v.area, product: v.product }); renderBeautyLooks(); scheduleSave(); });
 
       } else if (action === 'look-item-del') {
         var ldLook = state.beautyLooks.find(function (x) { return x.id === btn.getAttribute('data-look'); });
