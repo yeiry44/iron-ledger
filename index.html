@@ -10591,9 +10591,11 @@ Place this code in the empty space below. */
       var isThisWeek = wk.weekStart === currentWeekStart();
       var lastIdx = isThisWeek ? mondayIndex(new Date()) : 6;
       var next = nextBibleReading();
+      var lastDoneIdx = -1;
+      for (var q = 0; q < 7; q++) if (wk.days.bible[q]) lastDoneIdx = q;
       for (var i = 0; i <= lastIdx; i++) {
         if (wk.days.bible[i]) continue; // crossed off - keep what she actually read
-        if (!wk.notes.bible[i] || isThisWeek) wk.notes.bible[i] = next; // this week: every uncrossed day shows the reading she's due
+        if (!wk.notes.bible[i] || (isThisWeek && i > lastDoneIdx)) wk.notes.bible[i] = next; // uncrossed days after the last crossed one show the reading she is due; earlier skipped days keep theirs
       }
     }
 
@@ -13339,7 +13341,7 @@ Place this code in the empty space below. */
           (colId === 'planned'
             ? '<label class="travel-edit-field"><span>Trip start date</span><input type="date" data-input="travel-startdate-edit" data-id="' + t.id + '" value="' + (t.startDate || '') + '"></label>' +
               '<label class="travel-edit-field"><span>Trip end date</span><input type="date" data-input="travel-enddate-edit" data-id="' + t.id + '" value="' + (t.endDate || '') + '"></label>'
-            : '') +
+            : (colId === 'wishlist' ? '<label class="travel-edit-field"><span>Target date (soonest shows first)</span><input type="date" data-input="travel-startdate-edit" data-id="' + t.id + '" value="' + (t.startDate || '') + '"></label>' : '')) +
           '</div>' +
           savingsEditHTML +
           '<label class="travel-edit-field" style="margin-bottom:6px;"><span>Why / highlights</span><input type="text" placeholder="What\'s drawing you there" maxlength="140" data-input="travel-highlights-edit" data-id="' + t.id + '" value="' + attr(t.highlights || '') + '"></label>' +
@@ -13365,6 +13367,17 @@ Place this code in the empty space below. */
       var el = document.getElementById('travel-board');
       var groups = { wishlist: [], planned: [], visited: [] };
       state.travel.forEach(function (t) { (groups[t.status] || groups.wishlist).push(t); });
+      // soonest date first: upcoming trips, then past-dated ones, then ideas with no date (original order kept)
+      var todayTrv = todayISO();
+      function trvRank(t) { var d = t.startDate || t.endDate; return d ? (d >= todayTrv ? 0 : 1) : 2; }
+      ['wishlist', 'planned'].forEach(function (k) {
+        groups[k] = groups[k].map(function (t, i) { return { t: t, i: i }; }).sort(function (a, b) {
+          var ra = trvRank(a.t), rb = trvRank(b.t);
+          if (ra !== rb) return ra - rb;
+          var da = a.t.startDate || a.t.endDate || '', db = b.t.startDate || b.t.endDate || '';
+          return da < db ? -1 : da > db ? 1 : a.i - b.i;
+        }).map(function (x) { return x.t; });
+      });
       var cols = [{ id: 'planned', label: 'Planned' }, { id: 'wishlist', label: 'Wishlist' }, { id: 'visited', label: 'Visited' }];
       el.innerHTML = cols.map(function (c) {
         var items = groups[c.id];
