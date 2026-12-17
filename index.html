@@ -13282,6 +13282,14 @@ Place this code in the empty space below. */
     }
     function tripChecklistHTML(t, list, placeholder, emptyButtons) {
       var items = t[list];
+      if (list === 'bookingItems') {
+        // soonest deadline first; undated items after dated ones; finished items last (display order only)
+        items = items.map(function (it, i) { return { it: it, i: i }; }).sort(function (a, b) {
+          if (!!a.it.done !== !!b.it.done) return a.it.done ? 1 : -1;
+          var da = a.it.due || '9999', db = b.it.due || '9999';
+          return da < db ? -1 : da > db ? 1 : a.i - b.i;
+        }).map(function (x) { return x.it; });
+      }
       var rows = items.map(function (it) {
         return '<div class="trip-check-row' + (it.done ? ' is-done' : '') + (list === 'bookingItems' && !it.done && it.due && it.due < todayISO() ? ' is-overdue' : '') + '">' +
           '<input type="checkbox" data-input="trip-item-check" data-id="' + t.id + '" data-list="' + list + '" data-item="' + it.id + '"' + (it.done ? ' checked' : '') + ' aria-label="Done">' +
@@ -15471,6 +15479,7 @@ Place this code in the empty space below. */
           else {
             var tiField = t.getAttribute('data-field');
             tiItem[tiField] = tiField === 'amount' ? (Number(t.value) || 0) : t.value;
+            if (tiField === 'due') { renderTravel(); scheduleSave(); } // re-sort by the new deadline
             if (tiField === 'amount') {
               var sumEl = t.closest('.travel-card').querySelector('.trip-budget-summary');
               if (sumEl) sumEl.innerHTML = tripBudgetSummaryHTML(tiTrip);
