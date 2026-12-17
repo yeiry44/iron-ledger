@@ -1034,8 +1034,13 @@
           <input type="number" step="0.1" inputmode="decimal" placeholder="Waist" id="measure-waist" data-mfield="waist">
           <input type="number" step="0.1" inputmode="decimal" placeholder="Hips" id="measure-hips" data-mfield="hips">
           <input type="number" step="0.1" inputmode="decimal" placeholder="Chest" id="measure-chest" data-mfield="chest">
-          <input type="number" step="0.1" inputmode="decimal" placeholder="Arms" id="measure-arms" data-mfield="arms">
-          <input type="number" step="0.1" inputmode="decimal" placeholder="Thighs" id="measure-thighs" data-mfield="thighs">
+          <input type="number" step="0.1" inputmode="decimal" placeholder="Shoulders" id="measure-shoulders" data-mfield="shoulders">
+          <input type="number" step="0.1" inputmode="decimal" placeholder="Left arm" id="measure-armL" data-mfield="armL">
+          <input type="number" step="0.1" inputmode="decimal" placeholder="Right arm" id="measure-armR" data-mfield="armR">
+          <input type="number" step="0.1" inputmode="decimal" placeholder="Left thigh" id="measure-thighL" data-mfield="thighL">
+          <input type="number" step="0.1" inputmode="decimal" placeholder="Right thigh" id="measure-thighR" data-mfield="thighR">
+          <input type="number" step="0.1" inputmode="decimal" placeholder="Left calf" id="measure-calfL" data-mfield="calfL">
+          <input type="number" step="0.1" inputmode="decimal" placeholder="Right calf" id="measure-calfR" data-mfield="calfR">
           <button type="submit" class="finish-btn" style="padding:10px 16px;">+ Log</button>
         </form>
         <canvas class="progress-canvas" id="measure-chart" style="height:110px;"></canvas>
@@ -12294,7 +12299,7 @@ Place this code in the empty space below. */
       return (t && t !== 'Save') ? t : 'Add';
     }
     function popupifyForm(form) {
-      if (!form || form.__popup || form.hasAttribute('data-no-popup') || form.closest('#form-modal, #cal-modal')) return;
+      if (!form || !form.parentNode || form.__popup || form.hasAttribute('data-no-popup') || form.closest('#form-modal, #cal-modal')) return;
       form.__popup = true; form.__label = formLabelFor(form);
       var trig = document.createElement('button');
       trig.type = 'button'; trig.className = 'ghost-btn add-open-btn'; trig.setAttribute('data-action', 'open-form'); trig.textContent = '+ ' + form.__label;
@@ -12400,8 +12405,15 @@ Place this code in the empty space below. */
       { id: 'waist', label: 'Waist', unit: 'in' },
       { id: 'hips', label: 'Hips', unit: 'in' },
       { id: 'chest', label: 'Chest', unit: 'in' },
-      { id: 'arms', label: 'Arms', unit: 'in' },
-      { id: 'thighs', label: 'Thighs', unit: 'in' }
+      { id: 'shoulders', label: 'Shoulders', unit: 'in' },
+      { id: 'armL', label: 'Left arm', unit: 'in' },
+      { id: 'armR', label: 'Right arm', unit: 'in' },
+      { id: 'thighL', label: 'Left thigh', unit: 'in' },
+      { id: 'thighR', label: 'Right thigh', unit: 'in' },
+      { id: 'calfL', label: 'Left calf', unit: 'in' },
+      { id: 'calfR', label: 'Right calf', unit: 'in' },
+      { id: 'arms', label: 'Arms (older entries)', unit: 'in' },
+      { id: 'thighs', label: 'Thighs (older entries)', unit: 'in' }
     ];
     function renderMeasurements() {
       var sel = document.getElementById('measure-metric-select');
@@ -15791,7 +15803,7 @@ Place this code in the empty space below. */
         var dateEl = document.getElementById('measure-date');
         var entry = { id: uid('m'), date: dateEl.value || todayISO() };
         var any = false;
-        ['weight', 'waist', 'hips', 'chest', 'arms', 'thighs'].forEach(function (key) {
+        ['weight', 'waist', 'hips', 'chest', 'shoulders', 'armL', 'armR', 'thighL', 'thighR', 'calfL', 'calfR'].forEach(function (key) {
           var el = document.getElementById('measure-' + key);
           if (el && el.value !== '') { entry[key] = Number(el.value); any = true; }
         });
