@@ -10588,7 +10588,7 @@ Place this code in the empty space below. */
       var next = nextBibleReading();
       for (var i = 0; i <= lastIdx; i++) {
         if (wk.days.bible[i]) continue; // crossed off - keep what she actually read
-        if (!wk.notes.bible[i] || (isThisWeek && i === lastIdx)) wk.notes.bible[i] = next;
+        if (!wk.notes.bible[i] || isThisWeek) wk.notes.bible[i] = next; // this week: every uncrossed day shows the reading she's due
       }
     }
 
