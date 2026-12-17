@@ -13192,7 +13192,7 @@ Place this code in the empty space below. */
       var dayTabs = days.map(function (d, i) {
         return '<button type="button" class="travel-day-tab' + (d === selDay ? ' is-active' : '') + '" data-action="travel-itinerary-day" data-id="' + t.id + '" data-date="' + d + '">Day ' + (i + 1) + '<span>' + formatHeading(d) + '</span></button>';
       }).join('');
-      var dayPlan = t.dailyPlan[selDay] || {};
+      var dayPlan = (t.dailyPlan || {})[selDay] || {};
       var summaryHTML = '<textarea class="travel-itinerary-summary" rows="2" placeholder="Summary of the day (e.g. Arrive in Bali, settle into the villa, welcome dinner)" maxlength="300" data-input="travel-itinerary-summary" data-id="' + t.id + '" data-date="' + selDay + '">' + escapeHtml(dayPlan.summary || '') + '</textarea>';
       var rows = travelHourSlots().map(function (slot) {
         var val = (dayPlan.hours && dayPlan.hours[slot]) || '';
@@ -15487,7 +15487,9 @@ Place this code in the empty space below. */
         var trvSumTrip = state.travel.find(function (x) { return x.id === t.getAttribute('data-id'); });
         if (trvSumTrip) {
           var sumDate = t.getAttribute('data-date');
+          if (!trvSumTrip.dailyPlan) trvSumTrip.dailyPlan = {};
           if (!trvSumTrip.dailyPlan[sumDate]) trvSumTrip.dailyPlan[sumDate] = { summary: '', hours: {} };
+          if (!trvSumTrip.dailyPlan[sumDate].hours) trvSumTrip.dailyPlan[sumDate].hours = {}; // Firebase drops empty objects
           trvSumTrip.dailyPlan[sumDate].summary = t.value;
           scheduleSaveDebounced();
         }
@@ -15496,7 +15498,9 @@ Place this code in the empty space below. */
         var trvHourTrip = state.travel.find(function (x) { return x.id === t.getAttribute('data-id'); });
         if (trvHourTrip) {
           var hourDate = t.getAttribute('data-date'), hourSlot = t.getAttribute('data-hour');
+          if (!trvHourTrip.dailyPlan) trvHourTrip.dailyPlan = {};
           if (!trvHourTrip.dailyPlan[hourDate]) trvHourTrip.dailyPlan[hourDate] = { summary: '', hours: {} };
+          if (!trvHourTrip.dailyPlan[hourDate].hours) trvHourTrip.dailyPlan[hourDate].hours = {}; // Firebase drops empty objects
           trvHourTrip.dailyPlan[hourDate].hours[hourSlot] = t.value;
           scheduleSaveDebounced();
         }
