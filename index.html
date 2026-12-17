@@ -10570,31 +10570,25 @@ Place this code in the empty space below. */
       'Numbers 19:1–20:13', 'Numbers 20:14–21:9', 'Numbers 21:10–22:41', 'Numbers 23–24', 'Numbers 25–26',
       'Numbers 27', 'Numbers 28–30', 'Numbers 31–32', 'Numbers 33', 'Numbers 34–36'
     ];
+    /* The next reading is simply the first one in the plan that hasn't been crossed off on any
+       day yet, so skipped or late-checked days can never leave the plan stuck on one reading. */
+    function nextBibleReading() {
+      var readDone = {};
+      (state.goalWeeks || []).forEach(function (w) {
+        if (!w.notes || !w.notes.bible || !w.days || !w.days.bible) return;
+        for (var d = 0; d < 7; d++) if (w.days.bible[d] && w.notes.bible[d]) readDone[w.notes.bible[d]] = true;
+      });
+      for (var k = 0; k < BIBLE_CURRICULUM.length; k++) if (!readDone[BIBLE_CURRICULUM[k]]) return BIBLE_CURRICULUM[k];
+      return 'Reading plan complete ';
+    }
     function assignBibleDay(wk) {
       if (!wk.notes.bible) return;
       var isThisWeek = wk.weekStart === currentWeekStart();
-      var lastIdx = isThisWeek ? mondayIndex(new Date()) : 6; // only assign up through today; never pre-fill future days
+      var lastIdx = isThisWeek ? mondayIndex(new Date()) : 6;
+      var next = nextBibleReading();
       for (var i = 0; i <= lastIdx; i++) {
-        if (wk.notes.bible[i]) continue; // already assigned this day
-        var prevDone;
-        if (i > 0) {
-          prevDone = !!wk.days.bible[i - 1];
-        } else {
-          var prevMonday = new Date(parseLocalISO(wk.weekStart)); prevMonday.setDate(prevMonday.getDate() - 7);
-          var prevWk = getGoalWeek(isoFromDate(prevMonday));
-          prevDone = prevWk && prevWk.days.bible ? !!prevWk.days.bible[6] : true; // no prior week on record — don't stall the very first day
-        }
-        if (prevDone) {
-          if (state.biblePointer < BIBLE_CURRICULUM.length) {
-            wk.notes.bible[i] = BIBLE_CURRICULUM[state.biblePointer];
-            state.biblePointer++;
-          } else {
-            wk.notes.bible[i] = 'Reading plan complete ';
-          }
-        } else {
-          // not crossed off yesterday — repeat the same reading instead of moving on
-          wk.notes.bible[i] = state.biblePointer > 0 ? BIBLE_CURRICULUM[state.biblePointer - 1] : BIBLE_CURRICULUM[0];
-        }
+        if (wk.days.bible[i]) continue; // crossed off - keep what she actually read
+        if (!wk.notes.bible[i] || (isThisWeek && i === lastIdx)) wk.notes.bible[i] = next;
       }
     }
 
@@ -11379,7 +11373,7 @@ Place this code in the empty space below. */
             // today's reading is crossed off — show the next reading she's due, not the one she just finished
             var curWk = getGoalWeek(currentWeekStart());
             if (curWk && curWk.notes && curWk.notes.bible === noteArr) {
-              noteVal = state.biblePointer < BIBLE_CURRICULUM.length ? 'Next: ' + BIBLE_CURRICULUM[state.biblePointer] : 'Reading plan complete ';
+              noteVal = (nextBibleReading() === 'Reading plan complete ' ? 'Reading plan complete ' : 'Next: ' + nextBibleReading());
             }
           }
           var noteEl = g.noteReadOnly
