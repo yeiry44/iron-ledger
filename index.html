@@ -13262,7 +13262,7 @@ Place this code in the empty space below. */
     }
     function tripSection(t, key, title, meta, body) {
       var k = t.id + '|' + key;
-      return '<details class="travel-itinerary trip-sec" data-sec="' + k + '"' + (travelSecOpen[k] ? ' open' : '') + '>' +
+      return '<details class="travel-itinerary trip-sec" data-sec="' + k + '"' + ((travelSecOpen[k] === undefined ? key === 'flights' : travelSecOpen[k]) ? ' open' : '') + '>' +
         '<summary>' + title + (meta ? ' <span class="trip-sec-meta">' + meta + '</span>' : '') + '</summary>' + body + '</details>';
     }
     function tripAddForm(t, list, placeholder, extra) {
@@ -13313,7 +13313,7 @@ Place this code in the empty space below. */
         '<button type="button" class="trip-del" data-action="trip-item-del" data-id="' + t.id + '" data-list="flights" data-item="' + it.id + '" aria-label="Delete">×</button></div>' +
         '<div class="trip-fl-grid">' + fields + '</div></div>';
     }
-    function travelToolkitHTML(t) {
+    function travelToolkitHTML(t, part) {
       var bookDone = t.bookingItems.filter(function (x) { return x.done; }).length;
       var packDone = t.packingList.filter(function (x) { return x.done; }).length;
       var booking = tripChecklistHTML(t, 'bookingItems', 'Add a to-do (e.g. Book airbnb)', function (n) {
@@ -13343,10 +13343,12 @@ Place this code in the empty space below. */
         '<input type="text" maxlength="5" placeholder="JMD" data-input="trip-currency-code" data-id="' + t.id + '" value="' + attr(cur.code || '') + '" class="trip-cur-code">' +
         '<span>1 USD =</span><input type="number" min="0" step="any" inputmode="decimal" placeholder="rate" data-input="trip-currency-rate" data-id="' + t.id + '" value="' + attr(cur.rate == null ? '' : cur.rate) + '" class="trip-amt"></div>' +
         '<div class="trip-currency"><span>Convert</span><input type="number" min="0" step="any" inputmode="decimal" placeholder="amount in local" data-input="trip-convert" data-id="' + t.id + '" class="trip-amt" style="width:120px;"><span class="trip-convert-out"></span></div>';
+      var flightsSec = tripSection(t, 'flights', 'Flights & stay', t.flights.length ? String(t.flights.length) : '', flights + flightForm);
+      if (part === 'flights') return '<div class="trip-toolkit">' + flightsSec + '</div>';
       return '<div class="trip-toolkit">' +
         tripSection(t, 'booking', 'Booking checklist', t.bookingItems.length ? bookDone + '/' + t.bookingItems.length : '', booking) +
         tripSection(t, 'packing', 'Packing list', t.packingList.length ? packDone + '/' + t.packingList.length : '', packing) +
-        tripSection(t, 'flights', 'Flights & stay', t.flights.length ? String(t.flights.length) : '', flights + flightForm) +
+        (part === 'rest' ? '' : flightsSec) +
         tripSection(t, 'budget', 'Budget & currency', '', budget) +
         '</div>';
     }
@@ -13408,9 +13410,10 @@ Place this code in the empty space below. */
       var detKey = t.id + '|details';
       var detailsBlock = '<details class="travel-notes-details trip-sec" data-sec="' + detKey + '"' + (travelSecOpen[detKey] ? ' open' : '') + '><summary>Details</summary>' +
         editFields + emailBlock + '</details>';
-      var dayPlanBlock = (colId === 'planned') ? travelItineraryHTML(t) + travelToolkitHTML(t) : '';
+      var flightsFirst = (colId === 'planned') ? travelToolkitHTML(t, 'flights') : '';
+      var dayPlanBlock = (colId === 'planned') ? travelItineraryHTML(t) + travelToolkitHTML(t, 'rest') : '';
       return '<div class="travel-card">' + mainBlock +
-        itinerary + detailsBlock + dayPlanBlock +
+        itinerary + flightsFirst + detailsBlock + dayPlanBlock +
         '<div class="travel-card-actions">' + actions + '</div></div>';
     }
     function renderTravel() {
