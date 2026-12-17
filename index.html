@@ -919,6 +919,24 @@
   .form-modal-foot{ margin-top:10px; display:flex; justify-content:flex-start; }
   .popup-field{ display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--ink-dim); }
   .popup-field span{ font-weight:600; }
+  .trip-due{ display:inline-flex; align-items:center; gap:4px; font-family:var(--font-mono); font-size:10.5px; color:var(--ink-dim); flex:0 0 auto; }
+  .trip-due input{ font-size:12px; padding:4px 6px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); }
+  .trip-due-label{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-dim); }
+  .trip-due-tag{ font-family:var(--font-mono); font-size:10px; padding:2px 7px; border-radius:999px; background:var(--surface-2); color:var(--ink-dim); white-space:nowrap; }
+  .trip-check-row.is-overdue .trip-due-tag{ background:var(--danger); color:#fff; }
+  .trip-check-row.is-overdue .trip-due input{ border-color:var(--danger); }
+  .trip-fl-card{ border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-bottom:10px; background:var(--surface); }
+  .trip-fl-card.is-stay{ border-left:4px solid var(--sage, #7e9f7f); }
+  .trip-fl-card.is-flight{ border-left:4px solid var(--sky, #8fb2c8); }
+  .trip-fl-badge{ font-family:var(--font-mono); font-size:10px; letter-spacing:1px; text-transform:uppercase; padding:2px 8px; border-radius:999px; background:var(--surface-2); color:var(--ink-dim); flex:0 0 auto; }
+  .trip-fl-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; margin-top:8px; }
+  .trip-fl-field{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .trip-fl-field.is-wide{ grid-column:1 / -1; }
+  .trip-fl-field > span{ font-family:var(--font-mono); font-size:10px; letter-spacing:.5px; text-transform:uppercase; color:var(--ink-dim); }
+  .trip-fl-input{ width:100%; font-family:var(--font-body); font-size:13.5px; color:var(--ink); background:transparent; border:0; border-bottom:1px dashed var(--line); border-radius:0; padding:3px 0; }
+  .trip-fl-input:focus{ outline:none; border-bottom-color:var(--ink); }
+  textarea.trip-fl-input{ resize:vertical; line-height:1.45; }
+  @media (max-width:520px){ .trip-fl-grid{ grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -13250,15 +13268,25 @@ Place this code in the empty space below. */
     function tripAddForm(t, list, placeholder, extra) {
       return '<form class="trip-add-form" id="tripadd-' + t.id + '-' + list + '" data-trip-form="1" data-id="' + t.id + '" data-list="' + list + '">' + (extra || '') +
         '<input type="text" name="text" placeholder="' + attr(placeholder) + '" maxlength="80">' +
+        (list === 'bookingItems' ? '<label class="trip-due-label">Deadline <input type="date" name="due"></label>' : '') +
         (list === 'spending' ? '<input type="number" name="amount" min="0" step="any" inputmode="decimal" placeholder="$" class="trip-amt">' : '') +
         '<button type="submit">Add</button></form>';
+    }
+    function tripDueHTML(t, it) {
+      var tag = '';
+      if (it.due && !it.done) {
+        var dd = daysBetween(todayISO(), it.due);
+        tag = dd === null ? '' : (dd < 0 ? 'overdue' : dd === 0 ? 'due today' : dd <= 30 ? 'in ' + dd + 'd' : '');
+      }
+      return '<label class="trip-due" title="Deadline"><span>Due</span><input type="date" data-input="trip-item-field" data-field="due" data-id="' + t.id + '" data-list="bookingItems" data-item="' + it.id + '" value="' + attr(it.due || '') + '"></label>' + (tag ? '<span class="trip-due-tag">' + tag + '</span>' : '');
     }
     function tripChecklistHTML(t, list, placeholder, emptyButtons) {
       var items = t[list];
       var rows = items.map(function (it) {
-        return '<div class="trip-check-row' + (it.done ? ' is-done' : '') + '">' +
+        return '<div class="trip-check-row' + (it.done ? ' is-done' : '') + (list === 'bookingItems' && !it.done && it.due && it.due < todayISO() ? ' is-overdue' : '') + '">' +
           '<input type="checkbox" data-input="trip-item-check" data-id="' + t.id + '" data-list="' + list + '" data-item="' + it.id + '"' + (it.done ? ' checked' : '') + ' aria-label="Done">' +
           '<input type="text" class="trip-item-text" data-input="trip-item-field" data-field="text" data-id="' + t.id + '" data-list="' + list + '" data-item="' + it.id + '" value="' + attr(it.text) + '" maxlength="80">' +
+          (list === 'bookingItems' ? tripDueHTML(t, it) : '') +
           '<button type="button" class="trip-del" data-action="trip-item-del" data-id="' + t.id + '" data-list="' + list + '" data-item="' + it.id + '" aria-label="Delete">×</button></div>';
       }).join('');
       return (rows || '<p class="goals-footnote">Nothing here yet.</p>') + tripAddForm(t, list, placeholder) +
@@ -13267,6 +13295,23 @@ Place this code in the empty space below. */
           return others.length ? '<select class="trip-copy-select" data-input="trip-copy" data-id="' + t.id + '" data-list="' + list + '"><option value="">Copy from a previous trip…</option>' +
             others.map(function (o) { return '<option value="' + o.id + '">' + escapeHtml(o.place) + ' (' + o[list].length + ')</option>'; }).join('') + '</select>' : '';
         })() + '</div>';
+    }
+    var FLIGHT_FIELDS = [['airline', 'Airline & flight no.', 'text'], ['date', 'Date', 'date'], ['departs', 'Departs', 'text'], ['arrives', 'Arrives', 'text'], ['conf', 'Confirmation #', 'text'], ['details', 'Notes', 'area']];
+    var STAY_FIELDS = [['address', 'Address', 'text'], ['checkin', 'Check-in', 'date'], ['checkout', 'Check-out', 'date'], ['conf', 'Confirmation #', 'text'], ['cost', 'Cost', 'text'], ['details', 'Notes', 'area']];
+    function tripFlightCardHTML(t, it) {
+      var isStay = it.kind === 'stay';
+      var fields = (isStay ? STAY_FIELDS : FLIGHT_FIELDS).map(function (f) {
+        var common = 'data-input="trip-item-field" data-field="' + f[0] + '" data-id="' + t.id + '" data-list="flights" data-item="' + it.id + '"';
+        var control = f[2] === 'area'
+          ? '<textarea rows="2" class="trip-fl-input" ' + common + ' placeholder="Anything else to remember">' + escapeHtml(it[f[0]] || '') + '</textarea>'
+          : '<input type="' + f[2] + '" class="trip-fl-input" ' + common + ' value="' + attr(it[f[0]] || '') + '" placeholder="-">';
+        return '<label class="trip-fl-field' + (f[2] === 'area' ? ' is-wide' : '') + '"><span>' + f[1] + '</span>' + control + '</label>';
+      }).join('');
+      return '<div class="trip-flight trip-fl-card is-' + (isStay ? 'stay' : 'flight') + '">' +
+        '<div class="trip-flight-head"><span class="trip-fl-badge">' + (isStay ? 'Stay' : 'Flight') + '</span>' +
+        '<input type="text" class="trip-item-text" data-input="trip-item-field" data-field="text" data-id="' + t.id + '" data-list="flights" data-item="' + it.id + '" value="' + attr(it.text) + '" maxlength="80">' +
+        '<button type="button" class="trip-del" data-action="trip-item-del" data-id="' + t.id + '" data-list="flights" data-item="' + it.id + '" aria-label="Delete">×</button></div>' +
+        '<div class="trip-fl-grid">' + fields + '</div></div>';
     }
     function travelToolkitHTML(t) {
       var bookDone = t.bookingItems.filter(function (x) { return x.done; }).length;
@@ -13281,13 +13326,7 @@ Place this code in the empty space below. */
         return (!n ? '<button type="button" data-action="trip-seed" data-list="packingList" data-id="' + t.id + '">Start from my usual list</button>' : '') +
           (n ? '<button type="button" data-action="trip-save-template" data-list="packingList" data-id="' + t.id + '">Save as my usual list</button>' : '');
       });
-      var flights = t.flights.map(function (it) {
-        return '<div class="trip-flight">' +
-          '<div class="trip-flight-head"><span>' + (it.kind === 'stay' ? '' : '') + '</span>' +
-          '<input type="text" class="trip-item-text" data-input="trip-item-field" data-field="text" data-id="' + t.id + '" data-list="flights" data-item="' + it.id + '" value="' + attr(it.text) + '" maxlength="80">' +
-          '<button type="button" class="trip-del" data-action="trip-item-del" data-id="' + t.id + '" data-list="flights" data-item="' + it.id + '" aria-label="Delete">×</button></div>' +
-          '<textarea rows="2" class="travel-itinerary-summary" placeholder="Confirmation #, times, address, check-in…" data-input="trip-item-field" data-field="details" data-id="' + t.id + '" data-list="flights" data-item="' + it.id + '">' + escapeHtml(it.details || '') + '</textarea></div>';
-      }).join('');
+      var flights = t.flights.map(function (it) { return tripFlightCardHTML(t, it); }).join('');
       var flightForm = tripAddForm(t, 'flights', 'Add a flight or stay (e.g. AUS → KIN, Sat 8:00 AM)',
         '<select name="kind"><option value="flight">Flight</option><option value="stay">Stay</option></select>');
       var spendRows = t.spending.map(function (it) {
@@ -15782,7 +15821,7 @@ Place this code in the empty space below. */
         var tfItem = { id: uid('ti'), text: tfText };
         if (tfList === 'spending') tfItem.amount = Number(form.elements.amount.value) || 0;
         else if (tfList === 'flights') { tfItem.kind = form.elements.kind.value; tfItem.details = ''; }
-        else tfItem.done = false;
+        else { tfItem.done = false; if (tfList === 'bookingItems') tfItem.due = (form.elements.due && form.elements.due.value) || ''; }
         tfTrip[tfList].push(tfItem);
         travelSecOpen[tfTrip.id + '|' + ({ bookingItems: 'booking', packingList: 'packing', flights: 'flights', spending: 'budget' })[tfList]] = true;
         renderTravel(); scheduleSave();
