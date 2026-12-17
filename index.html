@@ -10797,7 +10797,7 @@ Place this code in the empty space below. */
         var done, detail;
         if (ex.type === 'cardio') {
           done = !!ex.done;
-          detail = ex.duration ? (ex.duration + ' min') : '';
+          detail = ex.duration ? (ex.kind ? (Math.round(ex.duration / 60 * 100) / 100 + ' h') : (ex.duration + ' min')) : '';
         } else {
           var sets = ex.sets || [];
           var doneCount = sets.filter(function (s) { return s.done; }).length;
@@ -11073,7 +11073,7 @@ Place this code in the empty space below. */
         var exists = session.exercises.some(function (e) { return e.exerciseId === ex.id; });
         if (exists) { var curEx = session.exercises.find(function (e) { return e.exerciseId === ex.id; }); if (curEx && curEx.type === 'strength' && date === todayISO()) backfillUntouchedSets(curEx, date); return; }
         if (ex.type === 'cardio') {
-          session.exercises.push({ exerciseId: ex.id, name: ex.name, type: 'cardio', duration: ex.targetDuration || '', distance: ex.targetDistance || '', done: false, note: '' });
+          session.exercises.push({ exerciseId: ex.id, name: ex.name, type: 'cardio', kind: ex.kind || '', duration: ex.targetDuration || '', distance: ex.targetDistance || '', done: false, note: '' });
         } else {
           var guess = lastWeightForExercise(ex.name);
           session.exercises.push({ exerciseId: ex.id, name: ex.name, type: 'strength', targetReps: ex.targetReps || '', sets: prefillSetsFromLast(ex.name, date, Number(ex.targetSets) || 3, guess), note: '' });
@@ -11213,11 +11213,11 @@ Place this code in the empty space below. */
       if (ex.type === 'cardio') {
         return '<div class="ex-block' + (done ? ' is-done' : '') + '">' +
           '<div class="ex-head"><span class="ex-icon">' + iconSVG(ex.name, ex.type) + '</span><span class="ex-name">' + escapeHtml(ex.name) + '</span>' +
-          '<span class="type-badge cardio">cardio</span>' +
+          '<span class="type-badge cardio">' + (ex.kind || 'cardio') + '</span>' +
           (done ? '<span class="done-check">✓</span>' : '') + '</div>' +
           '<div class="cardio-row">' +
-          '<input type="number" min="0" step="1" inputmode="numeric" placeholder="min" data-input="cardio-duration" data-session="' + session.id + '" data-exercise="' + ex.exerciseId + '" value="' + attr(ex.duration) + '">' +
-          '<input type="number" min="0" step="0.1" inputmode="decimal" placeholder="' + (state.unit === 'kg' ? 'km' : 'mi') + '" data-input="cardio-distance" data-session="' + session.id + '" data-exercise="' + ex.exerciseId + '" value="' + attr(ex.distance) + '">' +
+          (ex.kind ? '<input type="number" min="0" step="0.25" inputmode="decimal" placeholder="hours" data-input="cardio-hours" data-session="' + session.id + '" data-exercise="' + ex.exerciseId + '" value="' + attr(ex.duration ? Math.round(ex.duration / 60 * 100) / 100 : '') + '">' : '<input type="number" min="0" step="1" inputmode="numeric" placeholder="min" data-input="cardio-duration" data-session="' + session.id + '" data-exercise="' + ex.exerciseId + '" value="' + attr(ex.duration) + '">') +
+          (ex.kind ? '' : '<input type="number" min="0" step="0.1" inputmode="decimal" placeholder="' + (state.unit === 'kg' ? 'km' : 'mi') + '" data-input="cardio-distance" data-session="' + session.id + '" data-exercise="' + ex.exerciseId + '" value="' + attr(ex.distance) + '">') +
           '<button type="button" class="set-check" data-action="toggle-cardio" data-session="' + session.id + '" data-exercise="' + ex.exerciseId + '" aria-label="Mark done">✓</button>' +
           '</div>' +
           '<input type="text" class="ex-note" maxlength="140" placeholder="Note (optional)" data-input="exercise-note" data-session="' + session.id + '" data-exercise="' + ex.exerciseId + '" value="' + attr(ex.note) + '">' +
@@ -11806,9 +11806,13 @@ Place this code in the empty space below. */
               '<input type="text" list="exercise-name-options" placeholder="Exercise name" id="ex-name-' + ex.id + '" data-input="exercise-name" data-routine="' + r.id + '" data-exercise="' + ex.id + '" value="' + attr(ex.name) + '">' +
               '<select data-input="exercise-type" data-routine="' + r.id + '" data-exercise="' + ex.id + '">' +
               '<option value="strength"' + (ex.type !== 'cardio' ? ' selected' : '') + '>Strength</option>' +
-              '<option value="cardio"' + (ex.type === 'cardio' ? ' selected' : '') + '>Cardio</option>' +
+              '<option value="cardio"' + (ex.type === 'cardio' && !ex.kind ? ' selected' : '') + '>Cardio</option>' +
+              '<option value="dance"' + (ex.kind === 'dance' ? ' selected' : '') + '>Dance</option>' +
+              '<option value="sport"' + (ex.kind === 'sport' ? ' selected' : '') + '>Sport</option>' +
               '</select>' +
-              (ex.type === 'cardio'
+              (ex.kind
+                ? '<input type="number" min="0" step="0.25" placeholder="hours" data-input="exercise-hours" data-routine="' + r.id + '" data-exercise="' + ex.id + '" value="' + attr(ex.targetDuration ? Math.round(ex.targetDuration / 60 * 100) / 100 : '') + '">'
+                : ex.type === 'cardio'
                 ? '<input type="number" min="0" step="1" placeholder="min" data-input="exercise-duration" data-routine="' + r.id + '" data-exercise="' + ex.id + '" value="' + attr(ex.targetDuration) + '">' +
                   '<input type="number" min="0" step="0.1" placeholder="' + (state.unit === 'kg' ? 'km' : 'mi') + '" data-input="exercise-distance" data-routine="' + r.id + '" data-exercise="' + ex.id + '" value="' + attr(ex.targetDistance) + '">'
                 : '<input type="number" min="1" step="1" placeholder="sets" data-input="exercise-sets" data-routine="' + r.id + '" data-exercise="' + ex.id + '" value="' + attr(ex.targetSets) + '">' +
@@ -14627,8 +14631,10 @@ Place this code in the empty space below. */
       } else if (action === 'add-exercise') {
         var routine = getRoutine(btn.getAttribute('data-routine'));
         if (routine) {
-          openAddPopup('Add exercise', [{ name: 'name', label: 'Exercise' }, { name: 'type', label: 'Type', options: ['Strength', 'Cardio'] }, { name: 'sets', label: 'Sets (or minutes for cardio)', type: 'number', value: 3 }, { name: 'reps', label: 'Reps (strength only)', value: '8' }], function (v) {
+          openAddPopup('Add exercise', [{ name: 'name', label: 'Exercise' }, { name: 'type', label: 'Type', options: ['Strength', 'Cardio', 'Dance', 'Sport'] }, { name: 'sets', label: 'Sets (minutes for cardio, hours for dance or sport)', type: 'number', value: 3 }, { name: 'reps', label: 'Reps (strength only)', value: '8' }], function (v) {
             var cardio = v.type === 'Cardio';
+            var dsKind = v.type === 'Dance' ? 'dance' : (v.type === 'Sport' ? 'sport' : '');
+            if (dsKind) { routine.exercises.push({ id: uid('x'), name: v.name, type: 'cardio', kind: dsKind, targetDuration: Math.round((numOrNull(v.sets) || 1) * 60), targetDistance: '' }); renderAll(); scheduleSave(); return; }
             routine.exercises.push(cardio ? { id: uid('x'), name: v.name, type: 'cardio', targetDuration: numOrNull(v.sets), targetDistance: '' } : { id: uid('x'), name: v.name, type: 'strength', targetSets: numOrNull(v.sets) || 3, targetReps: v.reps || '8' });
             renderAll(); scheduleSave();
           });
@@ -15270,6 +15276,17 @@ Place this code in the empty space below. */
         var si = Number(t.getAttribute('data-set'));
         if (ex && ex.sets[si]) { ex.sets[si][kind === 'set-reps' ? 'reps' : 'weight'] = t.value; scheduleSaveDebounced(); }
 
+      } else if (kind === 'cardio-hours' || kind === 'exercise-hours') {
+        if (kind === 'cardio-hours') {
+          var sessH = findSession(t.getAttribute('data-session'));
+          var exH = sessH && findExInSession(sessH, t.getAttribute('data-exercise'));
+          if (exH) { exH.duration = t.value === '' ? '' : String(Math.round(Number(t.value) * 60)); scheduleSaveDebounced(); }
+        } else {
+          var routH = getRoutine(t.getAttribute('data-routine'));
+          var rexH = routH && findRoutineExercise(routH, t.getAttribute('data-exercise'));
+          if (rexH) { rexH.targetDuration = t.value === '' ? '' : String(Math.round(Number(t.value) * 60)); scheduleSaveDebounced(); }
+        }
+
       } else if (kind === 'cardio-duration' || kind === 'cardio-distance') {
         var sess2 = findSession(t.getAttribute('data-session'));
         var ex2 = sess2 && findExInSession(sess2, t.getAttribute('data-exercise'));
@@ -15593,9 +15610,11 @@ Place this code in the empty space below. */
         var routine = getRoutine(t.getAttribute('data-routine'));
         var rex = routine && findRoutineExercise(routine, t.getAttribute('data-exercise'));
         if (rex) {
-          rex.type = t.value;
-          if (rex.type === 'cardio') { delete rex.targetSets; delete rex.targetReps; if (!rex.targetDuration) rex.targetDuration = '10'; }
-          else { if (!rex.targetSets) rex.targetSets = 3; if (!rex.targetReps) rex.targetReps = '8'; delete rex.targetDuration; delete rex.targetDistance; }
+          var pickedKind = (t.value === 'dance' || t.value === 'sport') ? t.value : '';
+          rex.type = pickedKind ? 'cardio' : t.value;
+          if (pickedKind) { rex.kind = pickedKind; delete rex.targetSets; delete rex.targetReps; delete rex.targetDistance; if (!rex.targetDuration) rex.targetDuration = '60'; }
+          else if (rex.type === 'cardio') { delete rex.kind; delete rex.targetSets; delete rex.targetReps; if (!rex.targetDuration) rex.targetDuration = '10'; }
+          else { delete rex.kind; if (!rex.targetSets) rex.targetSets = 3; if (!rex.targetReps) rex.targetReps = '8'; delete rex.targetDuration; delete rex.targetDistance; }
           renderAll(); scheduleSave();
         }
       } else if (t.getAttribute('data-input') === 'schedule-day') {
