@@ -13177,7 +13177,7 @@ Place this code in the empty space below. */
     }
     function travelHourSlots() {
       var slots = [];
-      for (var h = 6; h <= 23; h++) slots.push(pad(h) + ':00');
+      for (var h = 0; h <= 23; h++) slots.push(pad(h) + ':00');
       return slots;
     }
     // Hour-by-hour, editable itinerary — only ever shown for a "planned" trip, and only once it has
