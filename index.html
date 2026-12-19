@@ -10755,14 +10755,17 @@ Place this code in the empty space below. */
       if (sanitizedLastModified(remote.lastModified) <= sanitizedLastModified(state.lastModified)) return;
       if (isTypingNow()) { setTimeout(function () { applyRemoteState(remote); }, 1000); return; }
       fbApplyingRemote = true;
-      var keepPage = state.activePage; // which page you are on is per-device, not synced
-      state = remote;
-      state.lastModified = sanitizedLastModified(remote.lastModified) || Date.now();
-      normalizeState();
-      if (keepPage) state.activePage = keepPage;
-      saveLocalStorage(state);
-      renderAll();
-      fbApplyingRemote = false;
+      try {
+        var keepPage = state.activePage; // which page you are on is per-device, not synced
+        state = remote;
+        state.lastModified = sanitizedLastModified(remote.lastModified) || Date.now();
+        normalizeState();
+        if (keepPage) state.activePage = keepPage;
+        saveLocalStorage(state);
+        renderAll();
+      } finally {
+        fbApplyingRemote = false; // never leave this stuck on, or the page silently stops syncing after one render error
+      }
       setSyncStatus('synced');
     }
     function reportSyncError(where, err) {
