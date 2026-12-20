@@ -738,6 +738,10 @@
   .book-meta span{ white-space:nowrap; }
   .year-tally-row{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
   .year-badge{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; background:var(--accent-soft); border:1px solid var(--accent-2); border-radius:14px; padding:10px 16px; min-width:64px; }
+  button.year-badge{ cursor:pointer; font:inherit; color:inherit; }
+  button.year-badge:hover{ border-color:var(--accent); }
+  .year-badge.is-on{ background:var(--accent); border-color:var(--accent); }
+  .year-badge.is-on .year-badge-count, .year-badge.is-on .year-badge-label, .year-badge.is-on .year-badge-sub{ color:var(--accent-ink); }
   .year-badge-count{ font-family:var(--font-display); font-style:italic; font-weight:600; font-size:22px; color:var(--accent); line-height:1; }
   .year-badge-label{ font-family:var(--font-mono); font-size:11px; letter-spacing:.5px; color:var(--ink-dim); margin-top:3px; }
   .year-badge-sub{ font-family:var(--font-mono); font-size:9.5px; letter-spacing:.5px; text-transform:uppercase; color:var(--ink-dim); }
@@ -13815,11 +13819,12 @@ Place this code in the empty space below. */
       var content;
       if (shelfTab === 'series') content = shelfSeriesHTML();
       else {
-        var list = shelfTab === 'reading' ? state.currentlyReading : (shelfTab === 'toread' ? state.toRead : state.books.slice().reverse());
+        var list = shelfTab === 'reading' ? state.currentlyReading : (shelfTab === 'toread' ? state.toRead : state.books.slice().reverse().filter(function (b) { return !bookYearFilter || bookYearOf(b) === bookYearFilter; }));
         var listName = shelfTab === 'reading' ? 'currentlyReading' : (shelfTab === 'toread' ? 'toRead' : 'books');
         content = list.length ? list.map(function (b, i) { return shelfCardHTML(shelfTab, listName, b, i); }).join('') :
-          '<p class="goals-footnote">' + (shelfTab === 'reading' ? 'Nothing in progress — start one from your To-read tab or add a book below.' : (shelfTab === 'toread' ? 'Your to-read list is empty.' : 'No books finished yet.')) + '</p>';
+          '<p class="goals-footnote">' + (shelfTab === 'reading' ? 'Nothing in progress — start one from your To-read tab or add a book below.' : (shelfTab === 'toread' ? 'Your to-read list is empty.' : (bookYearFilter ? 'No books finished in ' + bookYearFilter + '.' : 'No books finished yet.'))) + '</p>';
       }
+      if (shelfTab === 'finished') content = '<div class="year-tally-row" style="margin-bottom:12px;">' + bookYearBubblesHTML() + '</div>' + content;
       el.innerHTML = '<section class="panel shelf-panel"><div class="shelf-goal"><h2 style="font-size:16px;margin:0;">My Bookshelf</h2>' +
         '<div class="trip-currency" style="margin:0;"><span>' + yr + ' goal</span><input type="number" min="1" step="1" class="trip-amt" style="width:60px;" data-input="reading-goal" value="' + attr(tgt || '') + '"><span>books</span></div></div>' +
         '<div class="progress-bar-track" style="margin:10px 0 4px;"><div class="progress-bar-fill hub-goal-fill" style="width:' + gpct + '%"></div></div>' +
@@ -13852,24 +13857,25 @@ Place this code in the empty space below. */
         '<span class="book-cover-stars">' + miniStars + '</span>' +
         '</div>';
     }
+    var bookYearFilter = ''; // '' = all years
+    function bookYearOf(b) { var mk = bookShelfMonth(b); return mk ? mk.slice(0, 4) : 'Undated'; }
+    function bookYearBubblesHTML() {
+      var counts = {};
+      counts[String(new Date().getFullYear())] = 0;
+      state.books.forEach(function (b) { var yr = bookYearOf(b); counts[yr] = (counts[yr] || 0) + 1; });
+      var years = Object.keys(counts).sort().reverse();
+      var all = '<button type="button" class="year-badge' + (bookYearFilter === '' ? ' is-on' : '') + '" data-action="book-year" data-year=""><span class="year-badge-count num">' + state.books.length + '</span><span class="year-badge-label">All</span><span class="year-badge-sub">years</span></button>';
+      return all + years.map(function (yr) {
+        return '<button type="button" class="year-badge' + (bookYearFilter === yr ? ' is-on' : '') + '" data-action="book-year" data-year="' + attr(yr) + '">' +
+          '<span class="year-badge-count num">' + counts[yr] + '</span>' +
+          '<span class="year-badge-label">' + escapeHtml(yr) + '</span>' +
+          '<span class="year-badge-sub">' + (counts[yr] === 1 ? 'book' : 'books') + '</span></button>';
+      }).join('');
+    }
     function renderBookYearTally() {
       var el = document.getElementById('book-year-tally');
       if (!el) return;
-      if (!state.books.length) { el.innerHTML = ''; return; }
-      var counts = {};
-      state.books.forEach(function (b) {
-        var mk = bookShelfMonth(b);
-        var yr = mk ? mk.slice(0, 4) : 'Undated';
-        counts[yr] = (counts[yr] || 0) + 1;
-      });
-      var years = Object.keys(counts).sort().reverse();
-      el.innerHTML = years.map(function (yr) {
-        return '<div class="year-badge">' +
-          '<span class="year-badge-count num">' + counts[yr] + '</span>' +
-          '<span class="year-badge-label">' + escapeHtml(yr) + '</span>' +
-          '<span class="year-badge-sub">' + (counts[yr] === 1 ? 'book' : 'books') + '</span>' +
-          '</div>';
-      }).join('');
+      el.innerHTML = bookYearBubblesHTML();
     }
     function renderBookcase() {
       var el = document.getElementById('bookcase');
@@ -13881,7 +13887,7 @@ Place this code in the empty space below. */
       }
       var groups = {};
       var unsorted = [];
-      state.books.forEach(function (b) {
+      state.books.filter(function (b) { return !bookYearFilter || bookYearOf(b) === bookYearFilter; }).forEach(function (b) {
         var mk = bookShelfMonth(b);
         if (!mk) { unsorted.push(b); return; }
         (groups[mk] = groups[mk] || []).push(b);
@@ -15184,6 +15190,10 @@ Place this code in the empty space below. */
           shelfTab = mvTo === 'toread' ? 'toread' : mvTo;
           renderAll(); scheduleSave();
         }
+
+      } else if (action === 'book-year') {
+        bookYearFilter = btn.getAttribute('data-year') || '';
+        renderReadingHub(); renderBookcase();
 
       } else if (action === 'shelf-tab') {
         shelfTab = btn.getAttribute('data-tab'); renderReadingHub();
