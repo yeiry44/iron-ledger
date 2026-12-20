@@ -163,6 +163,9 @@
   .ex-block{ border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:var(--surface); }
   .ex-block.is-done{ background:var(--good-soft); border-color:var(--good); }
   .ex-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+  .ex-day-remove{ margin-left:auto; background:none; border:none; color:var(--ink-dim); font-size:20px; line-height:1; cursor:pointer; padding:4px 8px; }
+  .ex-day-remove:hover{ color:var(--danger); }
+  .add-day-ex-btn{ width:100%; margin:6px 0 10px; }
   .ex-name{ font-weight:600; font-size:14.5px; }
   .ex-target{ font-size:12.5px; color:var(--ink-dim); }
   .type-badge{ font-family:var(--font-mono); font-size:10px; letter-spacing:1px; text-transform:uppercase; padding:2px 7px; border-radius:999px; }
@@ -853,6 +856,11 @@
   .page-nav-btn.is-active{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
   :root[data-theme="dark"] .page-nav-btn{ background:rgba(42,37,34,.7); border-color:rgba(255,235,220,.10); }
   :root[data-theme="dark"] .page-nav-btn.is-active{ background:var(--accent); }
+  @media (max-width:640px){
+    .page-nav{ position:sticky; top:0; z-index:60; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; margin:0 -20px; padding:8px 20px; background:var(--paper); border-bottom:1px solid var(--line); }
+    .page-nav::-webkit-scrollbar{ display:none; }
+    .page-nav-btn{ flex:0 0 auto; white-space:nowrap; padding:9px 16px; }
+  }
   .shelf-tab{ font-family:var(--font-body); font-weight:600; font-size:12.5px; padding:6px 14px; }
   input[type="text"],input[type="number"],input[type="date"],input[type="time"],input[type="email"],select,textarea{ background:var(--surface); border-radius:12px; }
 
@@ -11103,6 +11111,7 @@ Place this code in the empty space below. */
       }
       routine.exercises.forEach(function (ex) {
         if (!ex.name) return; // don't freeze a placeholder row that hasn't been named yet
+        if (session.skipped && session.skipped.indexOf(ex.id) > -1) return; // removed for this day only
         var exists = session.exercises.some(function (e) { return e.exerciseId === ex.id; });
         if (exists) { var curEx = session.exercises.find(function (e) { return e.exerciseId === ex.id; }); if (curEx && curEx.type === 'strength' && date === todayISO()) backfillUntouchedSets(curEx, date); return; }
         if (ex.type === 'cardio') {
@@ -11241,13 +11250,14 @@ Place this code in the empty space below. */
     }
 
     /* ---- rendering: exercise + session blocks (shared by Today and History) ---- */
-    function exerciseRowHTML(session, ex) {
+    function exerciseRowHTML(session, ex, ctx) {
       var done = isExerciseDone(ex);
+      var dayRemove = ctx === 'today' ? '<button type="button" class="ex-day-remove" data-action="remove-day-exercise" data-session="' + session.id + '" data-exercise="' + ex.exerciseId + '" aria-label="Remove this exercise from today only" title="Remove from today only">×</button>' : '';
       if (ex.type === 'cardio') {
         return '<div class="ex-block' + (done ? ' is-done' : '') + '">' +
           '<div class="ex-head"><span class="ex-icon">' + iconSVG(ex.name, ex.type) + '</span><span class="ex-name">' + escapeHtml(ex.name) + '</span>' +
           '<span class="type-badge cardio">' + (ex.kind || 'cardio') + '</span>' +
-          (done ? '<span class="done-check">✓</span>' : '') + '</div>' +
+          (done ? '<span class="done-check">✓</span>' : '') + dayRemove + '</div>' +
           '<div class="cardio-row">' +
           (ex.kind ? '<span class="hm-pair"><input type="number" min="0" step="1" inputmode="numeric" placeholder="hrs" data-input="cardio-hm" data-session="' + session.id + '" data-exercise="' + ex.exerciseId + '" value="' + attr(ex.duration !== '' ? Math.floor(ex.duration / 60) : '') + '"><input type="number" min="0" max="59" step="5" inputmode="numeric" placeholder="min" data-input="cardio-hm" data-session="' + session.id + '" data-exercise="' + ex.exerciseId + '" value="' + attr(ex.duration !== '' ? Math.round(ex.duration % 60) : '') + '"></span>' : '<input type="number" min="0" step="1" inputmode="numeric" placeholder="min" data-input="cardio-duration" data-session="' + session.id + '" data-exercise="' + ex.exerciseId + '" value="' + attr(ex.duration) + '">') +
           (ex.kind ? '' : '<input type="number" min="0" step="0.1" inputmode="decimal" placeholder="' + (state.unit === 'kg' ? 'km' : 'mi') + '" data-input="cardio-distance" data-session="' + session.id + '" data-exercise="' + ex.exerciseId + '" value="' + attr(ex.distance) + '">') +
@@ -11270,7 +11280,7 @@ Place this code in the empty space below. */
       return '<div class="ex-block' + (done ? ' is-done' : '') + '">' +
         '<div class="ex-head"><span class="ex-icon">' + iconSVG(ex.name, ex.type) + '</span><span class="ex-name">' + escapeHtml(ex.name) + '</span>' +
         '<span class="ex-target num">' + ex.sets.length + ' × ' + escapeHtml(ex.targetReps || '—') + '</span>' +
-        (done ? '<span class="done-check">✓</span>' : '') + '</div>' +
+        (done ? '<span class="done-check">✓</span>' : '') + dayRemove + '</div>' +
         '<div class="set-rows">' + setRowsHeader + setsHtml + '</div>' +
         '<button type="button" class="add-set-btn" data-action="add-set" data-session="' + session.id + '" data-exercise="' + ex.exerciseId + '">+ Add set</button>' +
         '<input type="text" class="ex-note" maxlength="140" placeholder="Note (optional)" data-input="exercise-note" data-session="' + session.id + '" data-exercise="' + ex.exerciseId + '" value="' + attr(ex.note) + '">' +
@@ -11289,15 +11299,18 @@ Place this code in the empty space below. */
           '</div><button type="button" class="delete-session" data-action="delete-session" data-session="' + session.id + '">remove</button></div>';
       }
       var exList = session.exercises.length
-        ? '<div class="ex-list">' + session.exercises.map(function (ex) { return exerciseRowHTML(session, ex); }).join('') + '</div>'
-        : '<p class="empty-note">This routine has no exercises yet — add some below.</p>';
+        ? '<div class="ex-list">' + session.exercises.map(function (ex) { return exerciseRowHTML(session, ex, ctx); }).join('') + '</div>'
+        : '<p class="empty-note">' + (ctx === 'today' ? 'No exercises for today — add one below.' : 'This routine has no exercises yet — add some below.') + '</p>';
+      var addTodayBtn = ctx === 'today'
+        ? '<button type="button" class="ghost-btn add-day-ex-btn" data-action="add-day-exercise" data-session="' + session.id + '">+ Add exercise for today</button>'
+        : '';
       var finishBtn = ctx === 'today'
         ? '<button type="button" class="finish-btn' + (session.finished ? ' is-finished' : '') + '" data-action="finish-session" data-session="' + session.id + '">' + (session.finished ? 'Finished ✓ — reopen' : 'Finish workout') + '</button>'
         : '';
       return '<div class="session-block">' + header +
         (prog.total ? '<div><div class="progress-bar-track"><div class="progress-bar-fill" style="width:' + pct + '%"></div></div>' +
           '<div class="progress-caption num">' + prog.done + ' / ' + prog.total + ' exercises done</div></div>' : '') +
-        exList + finishBtn + '</div>';
+        exList + addTodayBtn + finishBtn + '</div>';
     }
 
     /* ---- render ---- */
@@ -14729,6 +14742,42 @@ Place this code in the empty space below. */
           var exid = btn.getAttribute('data-exercise');
           var xi = routine2.exercises.findIndex(function (x) { return x.id === exid; });
           if (xi > -1) { routine2.exercises.splice(xi, 1); renderAll(); scheduleSave(); }
+        }
+
+      } else if (action === 'add-day-exercise') {
+        var dsess = findSession(btn.getAttribute('data-session'));
+        if (dsess) {
+          openAddPopup('Add exercise for today only', [{ name: 'name', label: 'Exercise' }, { name: 'type', label: 'Type', options: ['Strength', 'Cardio', 'Dance', 'Sport'] }, { name: 'sets', label: 'Sets (minutes for cardio; hours for dance or sport)', type: 'number', value: 3 }, { name: 'extraMin', label: 'Extra minutes (dance or sport only)', type: 'number', value: 0 }, { name: 'reps', label: 'Reps (strength only)', value: '8' }], function (v) {
+            var dKind = v.type === 'Dance' ? 'dance' : (v.type === 'Sport' ? 'sport' : '');
+            var newEx;
+            if (dKind || v.type === 'Cardio') {
+              var mins = dKind ? (Math.round((numOrNull(v.sets) || 0) * 60 + (numOrNull(v.extraMin) || 0)) || 60) : numOrNull(v.sets);
+              newEx = { exerciseId: uid('x'), name: v.name, type: 'cardio', kind: dKind, duration: mins === null ? '' : mins, distance: '', done: false, note: '' };
+            } else {
+              newEx = { exerciseId: uid('x'), name: v.name, type: 'strength', targetReps: v.reps || '8', sets: prefillSetsFromLast(v.name, dsess.date, numOrNull(v.sets) || 3, lastWeightForExercise(v.name)), note: '' };
+            }
+            dsess.exercises.push(newEx);
+            renderAll(); scheduleSave();
+          });
+        }
+
+      } else if (action === 'remove-day-exercise') {
+        var rsess = findSession(btn.getAttribute('data-session'));
+        var rexid = btn.getAttribute('data-exercise');
+        var ridx2 = rsess ? rsess.exercises.findIndex(function (x) { return x.exerciseId === rexid; }) : -1;
+        if (ridx2 > -1) {
+          var goneEx = rsess.exercises.splice(ridx2, 1)[0];
+          var hadSkip = rsess.skipped && rsess.skipped.indexOf(rexid) > -1;
+          if (getRoutine(rsess.routineId) && getRoutine(rsess.routineId).exercises.some(function (x) { return x.id === rexid; })) {
+            rsess.skipped = rsess.skipped || [];
+            if (!hadSkip) rsess.skipped.push(rexid);
+          }
+          renderAll(); scheduleSave();
+          showUndoToast('Removed "' + goneEx.name + '" from today only.', function () {
+            rsess.exercises.splice(ridx2, 0, goneEx);
+            if (!hadSkip && rsess.skipped) { var ki = rsess.skipped.indexOf(rexid); if (ki > -1) rsess.skipped.splice(ki, 1); }
+            renderAll(); scheduleSave();
+          });
         }
 
       } else if (action === 'move-ex-up' || action === 'move-ex-down') {
