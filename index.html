@@ -851,9 +851,10 @@
   .topbar{ border-bottom:1px solid var(--line); }
   .brand h1,.panel h2,.goals-tagline,.motivation-banner,.page-nav-btn,.travel-col h3,.today-hero h2,.travel-add-card-label,.beauty-rec-title,.book-cover-title,.year-badge-count,.bingo-square.is-free,.schedule-day-label{ font-style:normal; font-weight:700; letter-spacing:0; }
   .brand h1{ font-size:clamp(30px,4.4vw,40px); }
-  .page-nav-btn{ font-family:var(--font-body); font-weight:600; background:rgba(255,255,255,.6); border:1px solid rgba(255,255,255,.8); box-shadow:none; padding:10px 18px; }
+  .page-nav-btn{ font-family:var(--font-body); font-weight:600; background:#fffdfb; color:#2a2421; border:1px solid rgba(90,70,60,.28); box-shadow:none; padding:10px 18px; }
   .page-nav-btn:hover{ border-color:var(--accent); box-shadow:none; transform:none; }
   .page-nav-btn.is-active{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  :root[data-theme="dark"] .page-nav-btn:not(.is-active){ color:#f3ebe4; }
   :root[data-theme="dark"] .page-nav-btn{ background:rgba(42,37,34,.7); border-color:rgba(255,235,220,.10); }
   :root[data-theme="dark"] .page-nav-btn.is-active{ background:var(--accent); }
   .shelf-tab{ font-family:var(--font-body); font-weight:600; font-size:12.5px; padding:6px 14px; }
@@ -12211,8 +12212,11 @@ Place this code in the empty space below. */
     }
     /* ---- mood & energy: a one-tap daily check-in on the Today screen (state.mood[date] = { mood, energy }) ---- */
     var MOOD_LABELS = ['Heavy', 'Low', 'Okay', 'Good', 'Great'];
+    var moodDayOffset = 0; // 0 = today, 1 = yesterday
+    function moodDayISO() { var d = new Date(); d.setDate(d.getDate() - moodDayOffset); return isoFromDate(d); }
     function moodCardHTML() {
-      var m = state.mood[todayISO()] || {};
+      var m = state.mood[moodDayISO()] || {};
+      var dayPick = '<div class="mood-row" style="margin:0 0 10px;"><button type="button" class="mood-chip' + (moodDayOffset === 0 ? ' is-on' : '') + '" data-action="mood-day" data-off="0">Today</button><button type="button" class="mood-chip' + (moodDayOffset === 1 ? ' is-on' : '') + '" data-action="mood-day" data-off="1">Yesterday</button></div>';
       var moodBtns = MOOD_LABELS.map(function (l, i) {
         return '<button type="button" class="mood-chip' + (m.mood === i + 1 ? ' is-on' : '') + '" data-action="mood-set" data-kind="mood" data-val="' + (i + 1) + '">' + l + '</button>';
       }).join('');
@@ -12225,7 +12229,7 @@ Place this code in the empty space below. */
         var r = state.mood[isoFromDate(d)] || {};
         week += '<div class="mood-day"><div class="mood-bar-wrap"><div class="mood-bar" style="height:' + (r.mood ? r.mood * 20 : 0) + '%"></div></div><span class="mood-en num">' + (r.energy || '·') + '</span><span class="mood-dl">' + escapeHtml(d.toLocaleDateString(undefined, { weekday: 'narrow' })) + '</span></div>';
       }
-      return '<p class="goals-footnote" style="margin:0 0 6px;">Mood</p><div class="mood-row">' + moodBtns + '</div>' +
+      return dayPick + '<p class="goals-footnote" style="margin:0 0 6px;">Mood ' + (moodDayOffset ? '(yesterday)' : '') + '</p><div class="mood-row">' + moodBtns + '</div>' +
         '<p class="goals-footnote" style="margin:10px 0 6px;">Energy</p><div class="mood-row">' + energyBtns + '</div>' +
         '<div class="mood-week">' + week + '</div><p class="goals-footnote" style="margin:4px 0 0;">Bars are mood, numbers are energy. Tap again to clear.</p>';
     }
@@ -14903,8 +14907,12 @@ Place this code in the empty space below. */
         travelItineraryDay[btn.getAttribute('data-id')] = btn.getAttribute('data-date');
         renderTravel();
 
+      } else if (action === 'mood-day') {
+        moodDayOffset = Number(btn.getAttribute('data-off')) === 1 ? 1 : 0;
+        renderTodayScreen();
+
       } else if (action === 'mood-set') {
-        var mdKey = todayISO(), mdKind = btn.getAttribute('data-kind'), mdVal = Number(btn.getAttribute('data-val'));
+        var mdKey = moodDayISO(), mdKind = btn.getAttribute('data-kind'), mdVal = Number(btn.getAttribute('data-val'));
         var mdRec = state.mood[mdKey] || (state.mood[mdKey] = {});
         if (mdRec[mdKind] === mdVal) delete mdRec[mdKind]; else mdRec[mdKind] = mdVal;
         if (mdRec.mood === undefined && mdRec.energy === undefined) delete state.mood[mdKey];
