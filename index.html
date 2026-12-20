@@ -1335,6 +1335,7 @@ oat milk" style="width:100%; font-family:var(--font-body); font-size:13px; borde
     </div>
 
     <div class="page" data-page="books" id="page-books">
+      <div class="panel" style="padding:14px 16px;"><p class="goals-footnote" style="margin:0 0 10px;">Pick a year to see your whole Books page for just that year.</p><div id="book-year-tally" class="year-tally-row" style="margin-bottom:0;"></div></div>
       <div id="reading-hub"></div>
       <section class="panel">
         <h2 style="margin-bottom:10px;">Add a book</h2>
@@ -1378,7 +1379,6 @@ oat milk" style="width:100%; font-family:var(--font-body); font-size:13px; borde
       <section class="panel">
         <div class="panel-head-row"><h2 style="font-size:16px;">Your Bookcase</h2></div>
         <p class="goals-footnote" style="margin:0 0 12px;">A shelf for every year, a badge for the year's total — and each book shelved under the month you finished it.</p>
-        <div id="book-year-tally" class="year-tally-row"></div>
         <div id="bookcase"></div>
       </section>
 
@@ -13824,7 +13824,6 @@ Place this code in the empty space below. */
         content = list.length ? list.map(function (b, i) { return shelfCardHTML(shelfTab, listName, b, i); }).join('') :
           '<p class="goals-footnote">' + (shelfTab === 'reading' ? 'Nothing in progress — start one from your To-read tab or add a book below.' : (shelfTab === 'toread' ? 'Your to-read list is empty.' : (bookYearFilter ? 'No books finished in ' + bookYearFilter + '.' : 'No books finished yet.'))) + '</p>';
       }
-      if (shelfTab === 'finished') content = '<div class="year-tally-row" style="margin-bottom:12px;">' + bookYearBubblesHTML() + '</div>' + content;
       el.innerHTML = '<section class="panel shelf-panel"><div class="shelf-goal"><h2 style="font-size:16px;margin:0;">My Bookshelf</h2>' +
         '<div class="trip-currency" style="margin:0;"><span>' + yr + ' goal</span><input type="number" min="1" step="1" class="trip-amt" style="width:60px;" data-input="reading-goal" value="' + attr(tgt || '') + '"><span>books</span></div></div>' +
         '<div class="progress-bar-track" style="margin:10px 0 4px;"><div class="progress-bar-fill hub-goal-fill" style="width:' + gpct + '%"></div></div>' +
@@ -13858,6 +13857,7 @@ Place this code in the empty space below. */
         '</div>';
     }
     var bookYearFilter = ''; // '' = all years
+    function viewBooks() { return state.books.filter(function (b) { return !bookYearFilter || bookYearOf(b) === bookYearFilter; }); }
     function bookYearOf(b) { var mk = bookShelfMonth(b); return mk ? mk.slice(0, 4) : 'Undated'; }
     function bookYearBubblesHTML() {
       var counts = {};
@@ -13885,6 +13885,7 @@ Place this code in the empty space below. */
         el.innerHTML = '<p class="empty-note">Your bookcase is empty — add a book above and it\'ll show up here.</p>';
         return;
       }
+      if (!viewBooks().length) { el.innerHTML = '<p class="empty-note">No books read in ' + escapeHtml(bookYearFilter) + ' yet.</p>'; return; }
       var groups = {};
       var unsorted = [];
       state.books.filter(function (b) { return !bookYearFilter || bookYearOf(b) === bookYearFilter; }).forEach(function (b) {
@@ -13966,7 +13967,7 @@ Place this code in the empty space below. */
       var el = document.getElementById(elId);
       if (!el) return;
       var matches = {}; // letter -> array of matching titles, for the tooltip
-      state.books.forEach(function (b) {
+      viewBooks().forEach(function (b) {
         var letter = letterFn(b);
         if (!letter) return;
         (matches[letter] = matches[letter] || []).push(b.title);
@@ -13986,9 +13987,9 @@ Place this code in the empty space below. */
       if (!el) return;
       var counts = {};
       BOOK_GENRES.forEach(function (g) { counts[g] = 0; });
-      state.books.forEach(function (b) { if (b.genre && counts[b.genre] !== undefined) counts[b.genre]++; });
+      viewBooks().forEach(function (b) { if (b.genre && counts[b.genre] !== undefined) counts[b.genre]++; });
       var max = Math.max.apply(null, BOOK_GENRES.map(function (g) { return counts[g]; }).concat([1]));
-      if (!state.books.some(function (b) { return b.genre; })) {
+      if (!viewBooks().some(function (b) { return b.genre; })) {
         el.innerHTML = '<p class="empty-note">No genres tagged yet — pick one when you log a book.</p>';
         return;
       }
@@ -14048,8 +14049,8 @@ Place this code in the empty space below. */
     }
     function renderReadingMaps() {
       populateLocationSelects();
-      var stateCodes = state.books.map(function (b) { return b.usState; }).filter(Boolean);
-      var countryCodes = state.books.map(function (b) { return b.country; }).filter(Boolean);
+      var stateCodes = viewBooks().map(function (b) { return b.usState; }).filter(Boolean);
+      var countryCodes = viewBooks().map(function (b) { return b.country; }).filter(Boolean);
       highlightMapCodes('us-map-wrap', stateCodes);
       highlightMapCodes('world-map-wrap', countryCodes);
     }
@@ -15193,7 +15194,7 @@ Place this code in the empty space below. */
 
       } else if (action === 'book-year') {
         bookYearFilter = btn.getAttribute('data-year') || '';
-        renderReadingHub(); renderBookcase();
+        renderReadingHub(); renderBookcase(); renderAlphaChallenges(); renderGenreBreakdown(); renderReadingMaps();
 
       } else if (action === 'shelf-tab') {
         shelfTab = btn.getAttribute('data-tab'); renderReadingHub();
